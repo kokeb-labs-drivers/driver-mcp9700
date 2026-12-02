@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_errors.cpp
  * @brief The `Error` enum follows the standard, every value is returned by a

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_accuracy.cpp
  * @brief `AccuracyLimitsFor()` for every band of the datasheet table (p.3), its

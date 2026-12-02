@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file hook_narrowed_parameter.cpp
  * @brief Must NOT compile: a ReadVoltageMv hook whose channel is a wider type accepts what the

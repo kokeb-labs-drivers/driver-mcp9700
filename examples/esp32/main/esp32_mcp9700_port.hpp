@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file esp32_mcp9700_port.hpp
  * @brief ESP-IDF ports for the MCP970x driver: adc_oneshot with curve-fitting calibration, esp_rom

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_kconfig.cpp
  * @brief KconfigDefaults(): Config{} without Kconfig, the menuconfig values

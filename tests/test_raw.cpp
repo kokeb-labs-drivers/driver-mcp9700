@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_raw.cpp
  * @brief Single-shot raw access and the last-conversion getter (handbook

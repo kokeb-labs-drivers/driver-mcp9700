@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-mcp9700 authors
 # A project outside the source tree that uses only the installed package:
 # find_package(mcp9700) and mcp9700::mcp9700. Run by tests/check_install.cmake.
 cmake_minimum_required(VERSION 3.16)

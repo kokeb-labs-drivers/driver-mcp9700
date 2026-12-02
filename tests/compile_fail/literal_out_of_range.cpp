@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file literal_out_of_range.cpp
  * @brief Must NOT compile: a `_u8` literal that does not fit `uint8_t` stops constant evaluation.

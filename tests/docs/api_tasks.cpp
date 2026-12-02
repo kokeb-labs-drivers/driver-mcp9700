@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file api_tasks.cpp
  * @brief The API guide's and the Configuration page's examples, compiled by the host build (never

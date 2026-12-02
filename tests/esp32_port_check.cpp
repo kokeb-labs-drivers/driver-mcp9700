@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file esp32_port_check.cpp
  * @brief The ESP32 example ports compiled on the host against stub ESP-IDF headers: the port for a

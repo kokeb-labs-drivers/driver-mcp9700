@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file mcp9700_basic_example.cpp
  * @brief Initialise the sensor from the menuconfig values and log the temperature twice a second.

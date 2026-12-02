@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_variant_table.cpp
  * @brief The variant table: its own invariants, equality with the test's copy

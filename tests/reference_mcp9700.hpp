@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file reference_mcp9700.hpp
  * @brief A second, deliberately plain implementation of the driver's rules,
