@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_validation.cpp
  * @brief `Validate()` at every bound: the value at the limit is accepted, one

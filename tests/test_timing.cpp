@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_timing.cpp
  * @brief The waits: power-on settle (the only protection against t_ON), sample

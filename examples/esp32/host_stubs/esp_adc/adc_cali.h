@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 #ifndef HOST_STUB_ESP_ADC_ADC_CALI_H
 #define HOST_STUB_ESP_ADC_ADC_CALI_H
 

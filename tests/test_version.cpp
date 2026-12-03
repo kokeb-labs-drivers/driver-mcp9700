@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_version.cpp
  * @brief The version getters follow the generated mcp9700_version.h, so they

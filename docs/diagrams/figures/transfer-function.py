@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-mcp9700 authors
+
 """The transfer function: output voltage against temperature for the five devices and a declared Custom part.
 
 Reads: The horizontal axis is the die temperature, the vertical axis the voltage at VOUT, from Equation 4-1,

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_model.cpp
  * @brief End to end over the sensor and ADC model: every named variant and a

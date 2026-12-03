@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_lifecycle.cpp
  * @brief Start, stop, restart: the constructor, `EnsureInitialized`,

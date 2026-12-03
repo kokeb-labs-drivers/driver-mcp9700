@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file main.cpp
  * @brief The MCP970x driver on your PC: start a simulated sensor, read it at three temperatures,

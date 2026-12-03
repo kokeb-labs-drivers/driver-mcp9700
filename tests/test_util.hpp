@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_util.hpp
  * @brief Small helpers shared by the host tests: configurations of every
@@ -10,6 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "bit_cast_compat.hpp"
 #include "mcp9700.hpp"
 #include "mock_mcp9700.hpp"
 
@@ -20,7 +23,7 @@ namespace mcp9700_test {
 template <typename E>
 inline E RawEnum(uint8_t raw) noexcept {
   static_assert(sizeof(E) == sizeof(uint8_t), "the enumeration is one byte");
-  return std::bit_cast<E>(raw);
+  return kb_test_compat::BitCast<E>(raw);
 }
 
 /// The named variant with index `i` (0 to 4).

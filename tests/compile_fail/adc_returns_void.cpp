@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file adc_returns_void.cpp
  * @brief Must NOT compile: a ReadVoltageMv hook that returns void cannot report a failed

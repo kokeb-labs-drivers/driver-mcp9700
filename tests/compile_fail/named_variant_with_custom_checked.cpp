@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file named_variant_with_custom_checked.cpp
  * @brief Must NOT compile: a named variant with free coefficients (here a 9701 with a slope of its

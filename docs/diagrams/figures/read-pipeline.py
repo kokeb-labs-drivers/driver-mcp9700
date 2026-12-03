@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-mcp9700 authors
+
 """The reading pipeline: what ReadMeasurement() does with the ADC, step by step, and where each error comes from.
 
 Reads: Top to bottom, each card is one step of one reading. The driver first discards dummy conversions (an ADC

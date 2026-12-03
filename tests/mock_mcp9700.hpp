@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file mock_mcp9700.hpp
  * @brief A model of an MCP970x analog temperature sensor and the ADC in front

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 #ifndef HOST_STUB_DRIVER_GPIO_H
 #define HOST_STUB_DRIVER_GPIO_H
 

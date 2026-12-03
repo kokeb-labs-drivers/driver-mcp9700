@@ -18,3 +18,12 @@ version bump (a minor bump before 1.0).
 - Branch and condition coverage in the coverage gate output (`tools/ci-container/gates.sh`).
 - Host tests against an independent sensor and ADC model with a differential oracle, a fuzz target, compile-fail
   tests, host and ESP32 examples, and the documentation with its figures.
+- Declares its hardware level in `driver.yml` (`hardware.level: H0`, host model only) and in the README badge; nothing
+  in this driver is verified on a chip.
+
+### Changed
+
+- Takes driver-template #45: `tools/preflight.sh --container` also runs the ESP32 example builds and the MISRA scan, and
+  the host tests accept the GCC 10 floor.
+- Builds and passes its tests with the declared compiler floor, GCC 10 and Clang 13 (`language.compilers`), as the
+  weekly floor job checks.

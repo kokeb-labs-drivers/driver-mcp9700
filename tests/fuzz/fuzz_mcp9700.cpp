@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file fuzz_mcp9700.cpp
  * @brief Fuzz target: the driver over an ADC whose readings the fuzzer
@@ -54,6 +56,7 @@
 #include <cstdlib>
 #include <utility>
 
+#include "../bit_cast_compat.hpp"
 #include "mcp9700.hpp"
 #include "mock_mcp9700.hpp"
 #include "reference_mcp9700.hpp"
@@ -224,9 +227,9 @@ mcp9700::Config FuzzConfig(Input& in) noexcept {
   mcp9700::Config c{};
   const uint8_t flags = in.Byte();
   c.channel = static_cast<uint8_t>((flags >> 6U) % 3U);
-  c.variant = std::bit_cast<mcp9700::Variant>(
+  c.variant = kb_test_compat::BitCast<mcp9700::Variant>(
       static_cast<uint8_t>(in.Byte() % 7U)); // 6 is not an enumerator
-  c.range = std::bit_cast<mcp9700::TemperatureClass>(static_cast<uint8_t>(
+  c.range = kb_test_compat::BitCast<mcp9700::TemperatureClass>(static_cast<uint8_t>(
       (in.Byte() % 5U) == 4U ? 2U : (in.Byte() & 1U))); // 2 is not an enumerator
   const uint8_t custom_mode = in.Byte();
   if (c.variant == mcp9700::Variant::Custom) {

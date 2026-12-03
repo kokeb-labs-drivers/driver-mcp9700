@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file test_calibration.cpp
  * @brief The one-point calibration offset (Section 4.1, p.10): added after the

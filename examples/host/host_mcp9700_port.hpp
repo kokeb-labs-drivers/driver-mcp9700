@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-mcp9700 authors
 /**
  * @file host_mcp9700_port.hpp
  * @brief The host port: the driver's hooks over a simulated sensor and ADC, so the example runs on
