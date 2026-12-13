@@ -1,7 +1,7 @@
 /**
  * @file mcp9700.ipp
  * @brief MCP970x driver implementation, included by `mcp9700.hpp`.
- * @copyright Copyright (c) 2026 The driver-mcp9700 authors.
+ * @copyright Copyright (c) 2026 Kokeb Labs.
  * SPDX-License-Identifier: MIT
  */
 #ifndef MCP9700_IPP

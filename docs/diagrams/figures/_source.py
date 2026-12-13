@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-mcp9700 authors
+# Copyright (c) 2026 Kokeb Labs
 
 """Shared helpers for the MCP970x figures: read constants and function bodies from the repository.
 

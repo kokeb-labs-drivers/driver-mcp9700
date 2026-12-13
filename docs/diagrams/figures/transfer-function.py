@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-mcp9700 authors
+# Copyright (c) 2026 Kokeb Labs
 
 """The transfer function: output voltage against temperature for the five devices and a declared Custom part.
 

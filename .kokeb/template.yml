@@ -12,7 +12,7 @@ description: "C++20 driver for the Microchip MCP9700, MCP9700A, MCP9700B, MCP970
 include_root: null
 org: "kokeb-labs-drivers"
 repo: "driver-mcp9700"
-author: "The driver-mcp9700 authors"
+author: "Kokeb Labs"
 license: "MIT"
 datasheet: "https://www.microchip.com/en-us/product/MCP9700"
 platforms: [host, esp32]

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-mcp9700 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file test_faults.cpp
  * @brief Each fault mode of the model maps to its error; bus failures; the

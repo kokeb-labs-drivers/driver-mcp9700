@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-mcp9700 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file test_util.hpp
  * @brief Small helpers shared by the host tests: configurations of every

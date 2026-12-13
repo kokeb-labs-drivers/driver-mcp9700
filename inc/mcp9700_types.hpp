@@ -3,7 +3,7 @@
  * @brief Public types of the MCP970x driver: errors, `Result<T>`, the variant
  * table, configuration, presets, `Validate()` and the pure conversion
  * functions.
- * @copyright Copyright (c) 2026 The driver-mcp9700 authors.
+ * @copyright Copyright (c) 2026 Kokeb Labs.
  * SPDX-License-Identifier: MIT
  *
  * @details

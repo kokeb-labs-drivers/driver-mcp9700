@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-mcp9700 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file config_variant_invalid_checked.cpp
  * @brief Must NOT compile: a constant configuration with a variant that is not an enumerator fails
