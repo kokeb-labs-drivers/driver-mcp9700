@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-mcp9700 authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file fuzz_mcp9700.cpp
  * @brief Fuzz target: the driver over an ADC whose readings the fuzzer

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-mcp9700 authors
+# Copyright (c) 2026 Kokeb Labs
 # =============================================================================
 # MCP9700 driver: host tests
 # =============================================================================

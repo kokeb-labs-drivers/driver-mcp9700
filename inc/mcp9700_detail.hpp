@@ -2,7 +2,7 @@
  * @file mcp9700_detail.hpp
  * @brief Compile-time helpers of the MCP9700 driver: typed integer literals,
  * exact hook matching, typed register fields and enumeration checks.
- * @copyright Copyright (c) 2026 The driver-mcp9700 authors.
+ * @copyright Copyright (c) 2026 Kokeb Labs.
  * SPDX-License-Identifier: MIT
  *
  * @details

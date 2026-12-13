@@ -2,7 +2,7 @@
  * @file mcp9700_adc_interface.hpp
  * @brief The ADC port of the MCP970x driver: the CRTP base, its pin enums, the `AdcPort` concept
  * and the output-load limits a port must respect.
- * @copyright Copyright (c) 2026 The driver-mcp9700 authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * The sensor has an analog output read through an ADC channel of your MCU. The driver calls hooks
