@@ -642,6 +642,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-call-through-the-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One call through the layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#start-up" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -870,6 +881,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-call-through-the-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One call through the layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#start-up" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -926,7 +948,7 @@
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>Top to bottom, each arrow is a call. Your application calls one object, whose public calls are listed from the umbrella header in inc/. The core turns each call into transfers (or, for an analog part, conversion requests) and hands them to the port contract (the CRTP base in inc/*_interface.hpp), which forwards them, at compile time, to the hooks of the port class you write; your port moves the bytes on the bus. The notes on the right say which layers stay the same on every MCU and which one you write. A library without a port contract has only the first two layers.</p>
-<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/inc/mcp9700.hpp"><code>inc/mcp9700.hpp</code></a> <code>public calls</code>; <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/inc/mcp9700_adc_interface.hpp"><code>inc/mcp9700_adc_interface.hpp</code></a> <code>AdcInterface</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/docs/diagrams/figures/driver-layers.py"><code>docs/diagrams/figures/driver-layers.py</code></a>.</p>
+<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/inc/mcp9700.hpp"><code>inc/mcp9700.hpp</code></a> <code>public calls</code>; <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/inc/mcp9700_adc_interface.hpp"><code>inc/mcp9700_adc_interface.hpp</code></a> <code>AdcInterface</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/docs/diagrams/figures/driver-layers.py"><code>docs/diagrams/figures/driver-layers.py</code></a>.</p>
 </details>
 <table>
 <thead>
@@ -939,22 +961,22 @@
 <tbody>
 <tr>
 <td>Core</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/inc/mcp9700.hpp"><code>inc/mcp9700.hpp</code></a>, <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/src/mcp9700.ipp"><code>src/mcp9700.ipp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/inc/mcp9700.hpp"><code>inc/mcp9700.hpp</code></a>, <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/src/mcp9700.ipp"><code>src/mcp9700.ipp</code></a></td>
 <td>Lifecycle, sampling, the clip, noise and range checks</td>
 </tr>
 <tr>
 <td>Types</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/inc/mcp9700_types.hpp"><code>inc/mcp9700_types.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/inc/mcp9700_types.hpp"><code>inc/mcp9700_types.hpp</code></a></td>
 <td><code>Error</code>, <code>Result&lt;T&gt;</code>, <code>Config</code>, the variant table, the conversion functions, presets</td>
 </tr>
 <tr>
 <td>Compile-time helpers</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/inc/mcp9700_detail.hpp"><code>inc/mcp9700_detail.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/inc/mcp9700_detail.hpp"><code>inc/mcp9700_detail.hpp</code></a></td>
 <td>Typed integer literals, exact hook probes, enumeration checks</td>
 </tr>
 <tr>
 <td>Port contract</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/inc/mcp9700_adc_interface.hpp"><code>inc/mcp9700_adc_interface.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/inc/mcp9700_adc_interface.hpp"><code>inc/mcp9700_adc_interface.hpp</code></a></td>
 <td>The CRTP base, <code>CtrlPin</code>, <code>GpioSignal</code>, the <code>AdcPort</code> concept, the output-load limits</td>
 </tr>
 <tr>
@@ -976,7 +998,7 @@ is; it asks the row. <code>Variant::Custom</code> builds a row from the user's d
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>Top to bottom, each card is one step of one reading. The driver first discards dummy conversions (an ADC multiplexer's sample capacitor still holds the previous channel), then converts N times with a wait between conversions and none after the last. The next steps look at those conversions together: a conversion within one ADC step of the declared full scale means the ADC clipped, a wide spread means a floating or disturbed line, and only then are the conversions averaged, scaled by the divider and turned into a temperature with the datasheet's transfer function in one integer expression. The window check compares that temperature with the specified range plus the margin; the calibration offset is added last. The red chips on the right are the one error each step can return; the first one that applies is returned, so a conversion that failed is Bus whatever else is wrong.</p>
-<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/src/mcp9700.ipp"><code>src/mcp9700.ipp</code></a> <code>collect()</code>; <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/src/mcp9700.ipp"><code>src/mcp9700.ipp</code></a> <code>Evaluate()</code>; <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/src/mcp9700.ipp"><code>src/mcp9700.ipp</code></a> <code>ReadMeasurement()</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/9e6a7296ef4cb8931a3ab5911ff7f2656bdb5930/docs/diagrams/figures/read-pipeline.py"><code>docs/diagrams/figures/read-pipeline.py</code></a>.</p>
+<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/src/mcp9700.ipp"><code>src/mcp9700.ipp</code></a> <code>collect()</code>; <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/src/mcp9700.ipp"><code>src/mcp9700.ipp</code></a> <code>Evaluate()</code>; <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/src/mcp9700.ipp"><code>src/mcp9700.ipp</code></a> <code>ReadMeasurement()</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/docs/diagrams/figures/read-pipeline.py"><code>docs/diagrams/figures/read-pipeline.py</code></a>.</p>
 </details>
 <ol>
 <li><strong>Discard.</strong> <code>discard_conversions</code> conversions whose value is thrown away.</li>
@@ -994,6 +1016,18 @@ is; it asks the row. <code>Variant::Custom</code> builds a row from the user's d
 <p>The first failing check is the error: <code>Bus</code> beats <code>Saturated</code>, which beats <code>Unstable</code>, which beats <code>OutputLow</code> and
 <code>OutputHigh</code>. The order matters: a clipped conversion has no meaningful spread, and a floating line has no meaningful
 temperature.</p>
+<h2 id="one-call-through-the-layers">One call through the layers<a class="headerlink" href="#one-call-through-the-layers" title="Permanent link">&para;</a></h2>
+<p>The figure follows one <code>ReadMeasurement()</code> call from your code through the driver and your ADC port and back.</p>
+<figure class="kb-figure">
+<img src="../diagrams/one-call-through-the-layers.svg#only-light" alt="One call through the layers: your code calls ReadMeasurement(), the core asks your port for a series of ADC conversions, checks and converts them, and returns the temperature to your code." width="612" height="491" loading="lazy"><img src="../diagrams/one-call-through-the-layers.dark.svg#only-dark" alt="One call through the layers: your code calls ReadMeasurement(), the core asks your port for a series of ADC conversions, checks and converts them, and returns the temperature to your code." width="612" height="491" loading="lazy">
+<figcaption>One reading through the layers</figcaption>
+</figure>
+
+<details class="kb-figure-desc">
+<summary>Figure description and sources</summary>
+<p>Participants, left to right: Your code, MCP9700<Port> and Your port. The steps run from top to bottom. Your code sends ReadMeasurement() to MCP9700<Port>. MCP9700<Port> sends ReadVoltageMv(channel, mv) to Your port. Your port returns true, the millivolts to MCP9700<Port>. A note over MCP9700<Port> and Your port says: repeated: dummy conversions, then samples. MCP9700<Port> sends average, check, convert to itself. A note over MCP9700<Port> and Your port says: clipped, unstable or out of window: an error. MCP9700<Port> returns Result<Measurement>{Ok} to Your code.</p>
+<p>Drawn from: <a href="../model/one-call-through-the-layers.seq.yml"><code>docs/model/one-call-through-the-layers.seq.yml</code></a>; <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/17c277731d85789dfa03e592dbd9a8086d24b9f9/src/mcp9700.ipp"><code>src/mcp9700.ipp</code></a>.</p>
+</details>
 <h2 id="start-up">Start-up<a class="headerlink" href="#start-up" title="Permanent link">&para;</a></h2>
 <p><code>EnsureInitialized()</code> resolves the variant row, brings the port's ADC up, switches the sensor on if the port can,
 waits <code>power_on_settle_us</code> and takes one validated reading. The reading is a weak analogue of a chip-ID check: a
