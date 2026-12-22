@@ -209,6 +209,24 @@ Drawn from:
 - `public calls` in [`inc/mcp9700.hpp`](../../inc/mcp9700.hpp)
 - `AdcInterface` in [`inc/mcp9700_adc_interface.hpp`](../../inc/mcp9700_adc_interface.hpp)
 
+## One reading through the layers
+
+<!-- figure: one-call-through-the-layers -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="one-call-through-the-layers.dark.svg">
+  <img src="one-call-through-the-layers.svg"
+    alt="One call through the layers: your code calls ReadMeasurement(), the core asks your port for a series
+    of ADC conversions, checks and converts them, and returns the temperature to your code.">
+</picture>
+<!-- /figure -->
+
+Hardware description: [`docs/model/one-call-through-the-layers.seq.yml`](../model/one-call-through-the-layers.seq.yml)
+
+Drawn from:
+
+- [`docs/model/one-call-through-the-layers.seq.yml`](../model/one-call-through-the-layers.seq.yml)
+- [`src/mcp9700.ipp`](../../src/mcp9700.ipp)
+
 ## Power-on settling
 
 <!-- figure: power-on-timing -->

@@ -128,6 +128,24 @@
       "inc/mcp9700_adc_interface.hpp:AdcInterface"
     ]
   },
+  "one-call-through-the-layers": {
+    "title": "One reading through the layers",
+    "alt": "One call through the layers: your code calls ReadMeasurement(), the core asks your port for a series of ADC conversions, checks and converts them, and returns the temperature to your code.",
+    "description": "Participants, left to right: Your code, MCP9700<Port> and Your port. The steps run from top to bottom. Your code sends ReadMeasurement() to MCP9700<Port>. MCP9700<Port> sends ReadVoltageMv(channel, mv) to Your port. Your port returns true, the millivolts to MCP9700<Port>. A note over MCP9700<Port> and Your port says: repeated: dummy conversions, then samples. MCP9700<Port> sends average, check, convert to itself. A note over MCP9700<Port> and Your port says: clipped, unstable or out of window: an error. MCP9700<Port> returns Result<Measurement>{Ok} to Your code.",
+    "profile": "detail",
+    "width": 612,
+    "source": "docs/model/one-call-through-the-layers.seq.yml",
+    "sources": [
+      "docs/model/one-call-through-the-layers.seq.yml",
+      "src/mcp9700.ipp"
+    ],
+    "kind": "seq",
+    "palette": 2,
+    "print": "landscape",
+    "adaptive": true,
+    "twin": false,
+    "font": ""
+  },
   "power-on-timing": {
     "title": "Power-on settling",
     "alt": "Power-on of an MCP9700 supplied from an MCU pin: VDD rises, VOUT is undefined for the turn-on time, then follows the transfer function and the ADC may sample it.",
