@@ -62,6 +62,19 @@ The first failing check is the error: `Bus` beats `Saturated`, which beats `Unst
 `OutputHigh`. The order matters: a clipped conversion has no meaningful spread, and a floating line has no meaningful
 temperature.
 
+## One call through the layers
+
+The figure follows one `ReadMeasurement()` call from your code through the driver and your ADC port and back.
+
+<!-- figure: one-call-through-the-layers -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/one-call-through-the-layers.dark.svg">
+  <img src="diagrams/one-call-through-the-layers.svg"
+    alt="One call through the layers: your code calls ReadMeasurement(), the core asks your port for a series
+    of ADC conversions, checks and converts them, and returns the temperature to your code.">
+</picture>
+<!-- /figure -->
+
 ## Start-up
 
 `EnsureInitialized()` resolves the variant row, brings the port's ADC up, switches the sensor on if the port can,
