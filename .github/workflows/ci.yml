@@ -142,6 +142,12 @@ jobs:
       contents: read
       pull-requests: read
 
+  # The SPDX SBOM the release would carry, built and checked on every run.
+  sbom:
+    name: SBOM
+    uses: ./.github/workflows/ci-sbom.yml
+    permissions:
+      contents: read
 
   ci-gate:
     name: CI gate
@@ -156,6 +162,7 @@ jobs:
       - lint
       - misra
       - checks
+      - sbom
     if: always()
     uses: kokeb-labs/ci-tools/.github/workflows/ru-ci-gate.yml@v1
     permissions:
