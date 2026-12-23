@@ -105,7 +105,7 @@ jobs:
     permissions:
       contents: read
     with:
-      changed_only: ${{ github.event_name == 'pull_request' }}
+      changed_only: false
       base_ref: ${{ github.event.pull_request.base.sha || '' }}
 
   cross:
