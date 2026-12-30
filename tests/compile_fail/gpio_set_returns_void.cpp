@@ -6,6 +6,7 @@
  *
  * EXPECT: GpioSet hook must be
  */
+// Verifies: REQ-MCP9700-032
 #include "mcp9700.hpp"
 #include "mock_mcp9700.hpp"
 

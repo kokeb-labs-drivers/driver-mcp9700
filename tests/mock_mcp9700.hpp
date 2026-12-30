@@ -97,6 +97,19 @@ inline constexpr Synthetic kSynthetics[kSyntheticCount] = {
 
 } // namespace chip
 
+/// A log line may be handed to a printf-like sink by mistake: printable ASCII, no `%`, not empty.
+inline bool IsPlainText(const char* text) noexcept {
+  if ((text == nullptr) || (*text == '\0')) {
+    return false;
+  }
+  for (const char* c = text; *c != '\0'; ++c) {
+    if ((*c < ' ') || (*c > '~') || (*c == '%')) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /// What goes wrong on the line between the sensor and the converter.
 enum class Fault : uint8_t {
   None = 0,

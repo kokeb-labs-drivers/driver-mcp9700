@@ -26,6 +26,7 @@ struct Case {
 };
 } // namespace
 
+// Verifies: REQ-MCP9700-029
 TEST_CASE("Every band and its edges, as the datasheet lists them") {
   const TemperatureClass e = TemperatureClass::Extended;
   const TemperatureClass h = TemperatureClass::High;
@@ -74,6 +75,7 @@ TEST_CASE("Every band and its edges, as the datasheet lists them") {
   }
 }
 
+// Verifies: REQ-MCP9700-029
 TEST_CASE("Outside the specified range, and High without a High class, is "
           "InvalidArgument") {
   const TemperatureClass e = TemperatureClass::Extended;
@@ -86,6 +88,7 @@ TEST_CASE("Outside the specified range, and High without a High class, is "
   CHECK(AccuracyLimitsFor(Row(0), e, 0).value.min_mc == -4000);
 }
 
+// Verifies: REQ-MCP9700-029
 TEST_CASE("A band gap inside the range reports InvalidArgument; Custom has its "
           "one band") {
   mcp9700::VariantSpec s{};

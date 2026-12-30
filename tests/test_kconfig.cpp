@@ -9,6 +9,7 @@
 #include "test_harness.hpp"
 
 #if defined(KCONFIG_SET)
+// Verifies: REQ-MCP9700-031
 TEST_CASE("Kconfig values reach the Config, and the result validates") {
   constexpr mcp9700::Config kC = mcp9700::KconfigDefaults();
   CHECK_EQ(kC.channel, 2);
@@ -26,6 +27,7 @@ TEST_CASE("Kconfig values reach the Config, and the result validates") {
   CHECK(mcp9700::Validate(kC) == mcp9700::Error::Ok);
 }
 #elif defined(KCONFIG_HIGH)
+// Verifies: REQ-MCP9700-031
 TEST_CASE("The MCP9700B with the High option from Kconfig") {
   constexpr mcp9700::Config kC = mcp9700::KconfigDefaults();
   CHECK(kC.variant == mcp9700::Variant::Mcp9700B);
@@ -33,11 +35,13 @@ TEST_CASE("The MCP9700B with the High option from Kconfig") {
   CHECK(mcp9700::Validate(kC) == mcp9700::Error::Ok);
 }
 #elif defined(KCONFIG_9701A)
+// Verifies: REQ-MCP9700-031
 TEST_CASE("Each variant symbol selects its variant") {
   CHECK(mcp9700::KconfigDefaults().variant == mcp9700::Variant::Mcp9701A);
   CHECK(mcp9700::Validate(mcp9700::KconfigDefaults()) == mcp9700::Error::Ok);
 }
 #elif defined(KCONFIG_9701) || defined(KCONFIG_9700A)
+// Verifies: REQ-MCP9700-031
 TEST_CASE("Each variant symbol selects its variant (second set)") {
 #if defined(KCONFIG_9701)
   CHECK(mcp9700::KconfigDefaults().variant == mcp9700::Variant::Mcp9701);
@@ -46,6 +50,7 @@ TEST_CASE("Each variant symbol selects its variant (second set)") {
 #endif
 }
 #else
+// Verifies: REQ-MCP9700-031
 TEST_CASE("Without Kconfig, KconfigDefaults() equals Config{}") {
   constexpr mcp9700::Config kC = mcp9700::KconfigDefaults();
   constexpr mcp9700::Config kD{};

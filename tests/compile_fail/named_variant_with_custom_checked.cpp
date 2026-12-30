@@ -7,6 +7,7 @@
  *
  * EXPECT: ConfigIsInvalid
  */
+// Verifies: REQ-MCP9700-028
 #include "mcp9700_types.hpp"
 
 constexpr mcp9700::Config MixedBoard() {

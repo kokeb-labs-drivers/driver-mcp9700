@@ -22,6 +22,7 @@ Error ReadWith(MinimalPort& port, Sensor& sensor, Fault fault) {
 }
 } // namespace
 
+// Verifies: REQ-MCP9700-014, REQ-MCP9700-015, REQ-MCP9700-016
 TEST_CASE("Stuck, floating and noisy lines are errors, never data") {
   MinimalPort port;
   Sensor sensor(port);
@@ -48,6 +49,7 @@ TEST_CASE("A floating input that holds a plausible value is NOT detected "
   CHECK_EQ(m.value.output_mv, 800U);
 }
 
+// Verifies: REQ-MCP9700-007
 TEST_CASE("Start-up maps every output fault to DeviceIdMismatch") {
   const Fault faults[] = {Fault::StuckLow, Fault::FloatHigh, Fault::FloatingDrift, Fault::Spike};
   for (const Fault f : faults) {
@@ -66,6 +68,7 @@ TEST_CASE("Start-up maps every output fault to DeviceIdMismatch") {
   CHECK_EQ(sensor.EnsureInitialized().error, Error::DeviceIdMismatch);
 }
 
+// Verifies: REQ-MCP9700-011
 TEST_CASE("The first conversion after a channel switch is wrong, and discard "
           "removes it") {
   for (const uint8_t discard : {uint8_t{0}, uint8_t{1}}) {
@@ -87,6 +90,7 @@ TEST_CASE("The first conversion after a channel switch is wrong, and discard "
   }
 }
 
+// Verifies: REQ-MCP9700-015
 TEST_CASE("A clip below the declared full scale is Saturated only when the "
           "declaration says so") {
   MinimalPort port;
@@ -108,6 +112,7 @@ TEST_CASE("A clip below the declared full scale is Saturated only when the "
   CHECK_EQ(m.value.temperature_mc, 60'000);
 }
 
+// Verifies: REQ-MCP9700-017
 TEST_CASE("Precedence: Saturated beats Unstable beats the window") {
   mcp9700_test::ScriptPort port;
   mcp9700::Config c{};
@@ -133,6 +138,7 @@ TEST_CASE("Precedence: Saturated beats Unstable beats the window") {
   CHECK_EQ(run(high_unstable), Error::Unstable);
 }
 
+// Verifies: REQ-MCP9700-018, REQ-MCP9700-020
 TEST_CASE("A failure of conversion k is Bus, stops there, and leaves the next "
           "read intact") {
   const int total = 1 + 8;
@@ -149,6 +155,7 @@ TEST_CASE("A failure of conversion k is Bus, stops there, and leaves the next "
   }
 }
 
+// Verifies: REQ-MCP9700-006, REQ-MCP9700-010, REQ-MCP9700-018
 TEST_CASE("Bus failures at start-up: ADC bring-up, pin write, conversion, "
           "switch-off") {
   {
@@ -205,6 +212,7 @@ TEST_CASE("Bus failures at start-up: ADC bring-up, pin write, conversion, "
   }
 }
 
+// Verifies: REQ-MCP9700-010
 TEST_CASE("A failed switch-off is retried by EnsureInitialized() and Sleep(), as documented") {
   FullPort port;
   mcp9700::MCP9700<FullPort> sensor(port);

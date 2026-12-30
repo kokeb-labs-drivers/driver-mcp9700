@@ -13,6 +13,7 @@ using mcp9700::Error;
 using mcp9700_test::FullPort;
 using mcp9700_test::MinimalPort;
 
+// Verifies: REQ-MCP9700-001, REQ-MCP9700-005
 TEST_CASE("The constructor does no I/O and every call returns NotInitialized "
           "before the start") {
   FullPort port;
@@ -32,6 +33,7 @@ TEST_CASE("The constructor does no I/O and every call returns NotInitialized "
   CHECK(sensor.GetConfig().variant == mcp9700::Variant::Mcp9700);
 }
 
+// Verifies: REQ-MCP9700-003, REQ-MCP9700-004
 TEST_CASE("EnsureInitialized powers the sensor, waits, reads once, then is a no-op") {
   FullPort port;
   mcp9700::MCP9700<FullPort> sensor(port);
@@ -49,6 +51,7 @@ TEST_CASE("EnsureInitialized powers the sensor, waits, reads once, then is a no-
   CHECK_EQ(port.gpio_calls, 1);
 }
 
+// Verifies: REQ-MCP9700-006, REQ-MCP9700-007
 TEST_CASE("A failed start stays uninitialised, powers the sensor off and can "
           "be retried") {
   FullPort port;
@@ -65,6 +68,7 @@ TEST_CASE("A failed start stays uninitialised, powers the sensor off and can "
   REQUIRE(sensor.EnsureInitialized().ok());
 }
 
+// Verifies: REQ-MCP9700-005, REQ-MCP9700-008
 TEST_CASE("Deinitialize switches off first and then every read is "
           "NotInitialized; Sleep and wake") {
   FullPort port;
@@ -84,6 +88,7 @@ TEST_CASE("Deinitialize switches off first and then every read is "
   CHECK_EQ(port.gpio_inactive, 2);
 }
 
+// Verifies: REQ-MCP9700-009
 TEST_CASE("Sleep without a GpioSet hook is Unsupported and keeps the driver "
           "running") {
   MinimalPort port;
@@ -134,6 +139,7 @@ TEST_CASE("A GpioSet hook that returns false with no pin fails every start-up wi
   CHECK_EQ(sensor.EnsureInitialized().error, Error::Bus);
 }
 
+// Verifies: REQ-MCP9700-020
 TEST_CASE("A failed read does not uninitialise; the sensor can recover") {
   MinimalPort port;
   mcp9700::MCP9700<MinimalPort> sensor(port);
@@ -145,6 +151,7 @@ TEST_CASE("A failed read does not uninitialise; the sensor can recover") {
   CHECK(sensor.ReadMeasurement().ok());
 }
 
+// Verifies: REQ-MCP9700-014
 TEST_CASE("A supply that drops mid-run reads as OutputLow, not as a temperature") {
   FullPort port;
   mcp9700::MCP9700<FullPort> sensor(port);

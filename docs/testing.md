@@ -31,6 +31,7 @@ compare the driver with it.
 | [`test_errors.cpp`](../tests/test_errors.cpp) | The base `Error` values; every chip-specific value is returned; the never-returned values stay unreturned |
 | [`test_lifecycle.cpp`](../tests/test_lifecycle.cpp) | Construct, start, stop, restart; no traffic before start; the supply pin levels |
 | [`test_faults.cpp`](../tests/test_faults.cpp) | Each model fault maps to its error; bus failures; the precedence rule |
+| [`test_contract.cpp`](../tests/test_contract.cpp) | The order of the port calls, a stopped driver's silence, zero values on failure, the log text, `noexcept`, no heap |
 | [`test_timing.cpp`](../tests/test_timing.cpp) | The settle wait, the sample intervals and the exact number of conversions |
 | [`test_calibration.cpp`](../tests/test_calibration.cpp) | The offset is added after the window check |
 | [`test_boundaries.cpp`](../tests/test_boundaries.cpp) | The window edges to the millivolt, the saturation threshold, the spread limit, divider rounding, the `Custom` limits |
@@ -44,6 +45,31 @@ compare the driver with it.
 
 The tests build with `-fno-exceptions -fno-rtti` and warnings as errors, on GCC and Clang. The host example runs as a
 test too (`mcp9700_host_example`) and its output is part of the check.
+
+## Requirements and their tests
+
+**Requirements traced to host tests; not verified on hardware; not certified.**
+
+[`docs/requirements.yml`](requirements.yml) lists what the driver promises, one testable statement per entry with its
+source. The entries are **proposed**: none is approved yet. A test names the requirements it verifies in one comment
+line above it, and the code of a safety requirement names it too:
+
+```cpp
+// Verifies: REQ-MCP9700-014
+TEST_CASE("range_margin_mc 0 puts the edges at -40 C / 100 mV and +125 C / 1750 mV") {
+```
+
+[Verification](verification.md) and the promises on [Contract](contract.md) are generated from the two. After a change,
+run the generator from a [ci-tools](https://github.com/kokeb-labs/ci-tools/blob/main/docs/ru-traceability.md) checkout:
+
+```bash
+python3 ../ci-tools/tools/traceability/traceability.py write
+```
+
+When a requirement changes its meaning, raise its `version`; every tag must then name the new one, so each test is
+looked at again. Results never go into the repository: the `Traceability` job reads them from the host tests of the
+same run and keeps the matrix, per compiler, in the run's `traceability` artifact. The hardware column says "not run".
+For now the job only reports: a finding is a warning.
 
 ## Fuzz tests
 
@@ -69,7 +95,7 @@ one breaks:
 | F9 | After a successful stop the supply was driven INACTIVE; a failed start switches it off; only `EnsureInitialized()` ever drives it ACTIVE |
 | F10 | A failed start leaves the driver uninitialised; a second start after success is free |
 | F11 | The waits of a successful start total at least the settle time, and none is longer than the longest knob |
-| F12 | Every log line is non-empty plain text |
+| F12 | Every log line is non-empty plain text without a `%` |
 | F13 | No undefined behaviour for any input (UBSan with `-fno-sanitize-recover=all`) |
 | F14 | The named-variant, `Custom` and `High` rules agree with the oracle |
 | F15 | A `Custom` start logs its one warning |
@@ -148,6 +174,7 @@ the `CI gate` job, the single required check (`CI gate / gate`).
 | Job | What it checks |
 | --- | --- |
 | Host tests | GCC, then Clang (one job), build and run every test above, then build and run `examples/host` on its own |
+| Traceability | Every requirement has a test, every tag names a current requirement, and the results of the linked tests (report only, see [Requirements and their tests](#requirements-and-their-tests)) |
 | Host quality | The gates above: complexity, coverage, sanitizers, fuzzing |
 | Cross-compile | `arm-none-eabi-g++` for Cortex-M0+, M4F and M7F with the strict flags, warnings as errors (nothing linked) |
 | C++ lint | clang-format and clang-tidy over the sources |

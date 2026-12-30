@@ -7,6 +7,7 @@
  *
  * EXPECT: DelayUs hook must be
  */
+// Verifies: REQ-MCP9700-032
 #include <cstdint>
 
 #include "mcp9700.hpp"

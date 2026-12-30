@@ -32,6 +32,7 @@ void Edge(F set, T ok_value, T bad_value) {
 
 } // namespace
 
+// Verifies: REQ-MCP9700-026
 TEST_CASE("Every numeric field is checked at its limit") {
   Edge([](Config& c, uint32_t v) { c.adc_full_scale_mv = v; }, 100U, 99U);
   Edge([](Config& c, uint32_t v) { c.adc_full_scale_mv = v; }, 10'000U, 10'001U);
@@ -62,6 +63,7 @@ TEST_CASE("Every numeric field is checked at its limit") {
   Edge([](Config& c, uint32_t v) { c.power_on_settle_us = v; }, 1'000'000U, 1'000'001U);
 }
 
+// Verifies: REQ-MCP9700-026
 TEST_CASE("The averaging window is capped at 1 000 000 us, exactly") {
   Config c{};
   c.discard_conversions = 0;
@@ -87,6 +89,7 @@ TEST_CASE("The averaging window is capped at 1 000 000 us, exactly") {
   CHECK_EQ(mcp9700::Validate(c), Error::InvalidArgument);
 }
 
+// Verifies: REQ-MCP9700-026, REQ-MCP9700-027
 TEST_CASE("A value that is not an enumerator is rejected, and a 9701 cannot be "
           "High") {
   Config c{};
@@ -104,6 +107,7 @@ TEST_CASE("A value that is not an enumerator is rejected, and a 9701 cannot be "
   CHECK(!mcp9700_ref::Valid(c));
 }
 
+// Verifies: REQ-MCP9700-002, REQ-MCP9700-030
 TEST_CASE("An invalid configuration fails at EnsureInitialized with zero port "
           "traffic") {
   MinimalPort port;
@@ -118,6 +122,7 @@ TEST_CASE("An invalid configuration fails at EnsureInitialized with zero port "
   CHECK_EQ(sensor.ResolutionMilliC(), 0U);
 }
 
+// Verifies: REQ-MCP9700-026
 TEST_CASE("The presets are valid, and Config{} is the datasheet typical MCP9700") {
   CHECK_EQ(mcp9700::Validate(mcp9700::FastPreset()), Error::Ok);
   CHECK_EQ(mcp9700::Validate(mcp9700::LowNoisePreset()), Error::Ok);
@@ -134,6 +139,7 @@ TEST_CASE("The presets are valid, and Config{} is the datasheet typical MCP9700"
   CHECK_EQ(c.power_on_settle_us, 2400U);
 }
 
+// Verifies: REQ-MCP9700-026, REQ-MCP9700-027
 TEST_CASE("Validate agrees with the oracle over a grid of configurations") {
   for (int i = 0; i < 4000; ++i) {
     Config c = (i % 7 == 0) ? mcp9700_test::ValidCustom()

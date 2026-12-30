@@ -6,6 +6,7 @@
  *
  * EXPECT: Port
  */
+// Verifies: REQ-MCP9700-032
 #include "mcp9700.hpp"
 
 struct NotAPort {

@@ -362,6 +362,7 @@ constexpr AccuracyBand Band(int32_t from_mc, int32_t to_mc, int32_t min_mc, int3
  * value is cited in `docs/hardware.md`: coefficients p.3 and p.4, supply p.3,
  * ranges p.4, accuracy p.3, packages p.12 and p.23.
  */
+// Implements: REQ-MCP9700-013
 inline constexpr std::array<VariantSpec, 5> kVariantTable{
     {// MCP9700
      {.v0_mv = 500U,
@@ -513,6 +514,7 @@ constexpr bool CustomAccuracyOk(const CustomSpec& c) noexcept {
 
 /// Variant, range and the `custom` declaration agree (a named part carries
 /// none; a `Custom` all).
+// Implements: REQ-MCP9700-027
 constexpr bool VariantDeclarationOk(const Config& config) noexcept {
   if (!IsEnumerator(config.variant) || !IsEnumerator(config.range)) {
     return false;
@@ -563,6 +565,7 @@ constexpr bool SamplingOk(const Config& config) noexcept {
  * or inconsistent `Custom` declaration, `range = High` where the part has none,
  * or any field outside its documented range.
  */
+// Implements: REQ-MCP9700-026
 constexpr Error Validate(const Config& config) noexcept {
   if (!detail::VariantDeclarationOk(config) || !detail::AdcDeclarationOk(config) ||
       !detail::SamplingOk(config)) {
@@ -605,6 +608,7 @@ constexpr Result<VariantSpec> ResolveSpec(const Config& config) noexcept {
  * as 65535.
  * @return Milli-degrees Celsius.
  */
+// Implements: REQ-MCP9700-012
 constexpr int32_t OutputMvToMilliC(const VariantSpec& spec, uint32_t output_mv) noexcept {
   constexpr uint32_t kLargest = 65'535U;
   const uint32_t mv = (output_mv < kLargest) ? output_mv : kLargest;

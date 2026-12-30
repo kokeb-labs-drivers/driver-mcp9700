@@ -77,6 +77,7 @@ void RunScenarios() {
 
 } // namespace
 
+// Verifies: REQ-MCP9700-035
 TEST_CASE("Every chip-specific Error is returned, and the four base values "
           "never are") {
   RunScenarios();

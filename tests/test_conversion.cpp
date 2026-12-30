@@ -32,6 +32,7 @@ static_assert(MilliCToOutputMv(kVariantTable[3], 25'000) == 888U,
               "MCP9701 at 25 C: 887.5 rounds up");
 } // namespace
 
+// Verifies: REQ-MCP9700-012
 TEST_CASE("Reference points of both families") {
   struct P {
     int32_t mc;
@@ -52,6 +53,7 @@ TEST_CASE("Reference points of both families") {
   CHECK_EQ(MilliCToOutputMv(Row(0), -50'000), 0U); // exactly 0 V
 }
 
+// Verifies: REQ-MCP9700-012
 TEST_CASE("Rounding is half away from zero; the 9701 has 51.28 mC per mV") {
   // MCP9701: 1 mV above V0 is 1000000/19500 = 51.282 mC.
   CHECK_EQ(OutputMvToMilliC(Row(3), 401), 51);
@@ -74,6 +76,7 @@ TEST_CASE("Rounding is half away from zero; the 9701 has 51.28 mC per mV") {
   CHECK_EQ(OutputMvToMilliC(s, 0), -1);
 }
 
+// Verifies: REQ-MCP9700-012
 TEST_CASE("OutputMvToMilliC matches the oracle for every mV 0 to 4000, every "
           "variant") {
   for (std::size_t i = 0; i < 5; ++i) {
@@ -105,6 +108,7 @@ TEST_CASE("MilliCToOutputMv round-trips within one millivolt") {
   }
 }
 
+// Verifies: REQ-MCP9700-012
 TEST_CASE("Extremes do not overflow: huge inputs are clamped") {
   CHECK_EQ(OutputMvToMilliC(Row(0), 0xFFFF'FFFFU), OutputMvToMilliC(Row(0), 65'535));
   mcp9700::VariantSpec s{};

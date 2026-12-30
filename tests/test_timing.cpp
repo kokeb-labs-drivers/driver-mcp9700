@@ -13,6 +13,7 @@ using mcp9700::Error;
 using mcp9700_test::FullPort;
 using mcp9700_test::MinimalPort;
 
+// Verifies: REQ-MCP9700-003
 TEST_CASE("Start-up waits at least power_on_settle_us and no single wait is "
           "longer than needed") {
   FullPort port;
@@ -23,6 +24,7 @@ TEST_CASE("Start-up waits at least power_on_settle_us and no single wait is "
   CHECK(mcp9700::Config{}.power_on_settle_us >= 3U * mcp9700::kPowerOnTypicalUs);
 }
 
+// Verifies: REQ-MCP9700-003
 TEST_CASE("The settle knob is the only protection: t_ON 3000 us fails at 2400 "
           "and passes at 4000") {
   FullPort short_wait;
@@ -37,6 +39,7 @@ TEST_CASE("The settle knob is the only protection: t_ON 3000 us fails at 2400 "
   CHECK(b.EnsureInitialized().ok());
 }
 
+// Verifies: REQ-MCP9700-003
 TEST_CASE("A settle of 0 is a valid declaration and still calls DelayUs once") {
   MinimalPort port;
   mcp9700::Config c{};
@@ -48,6 +51,7 @@ TEST_CASE("A settle of 0 is a valid declaration and still calls DelayUs once") {
   CHECK_EQ(port.state.delay_calls, 1);
 }
 
+// Verifies: REQ-MCP9700-011
 TEST_CASE("Intervals: discard + samples - 1 waits, none after the last, none "
           "when the interval is 0") {
   struct Shape {
@@ -76,6 +80,7 @@ TEST_CASE("Intervals: discard + samples - 1 waits, none after the last, none "
   }
 }
 
+// Verifies: REQ-MCP9700-011, REQ-MCP9700-021
 TEST_CASE("ReadOutputMv and ReadTemperatureMilliC send exactly one reading's "
           "traffic") {
   MinimalPort port;

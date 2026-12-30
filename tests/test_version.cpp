@@ -10,6 +10,7 @@
  * against a probe header generated from the same template with version 9.8.7 (a
  * getter that returns a literal instead of reading the header fails there).
  */
+// Verifies: REQ-MCP9700-036 [ctest: mcp9700_version]
 #include <cstdio>
 #include <cstring>
 
