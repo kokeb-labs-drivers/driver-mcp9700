@@ -79,6 +79,9 @@ public:
   }
 };
 
+/// Calls of the global operator new since the program started (test_heap_calls.cpp).
+std::size_t& HeapCalls() noexcept;
+
 /// A valid `Custom` declaration to bend one field of.
 inline mcp9700::Config ValidCustom() {
   return CustomConfig(chip::kSynthetics[1]);

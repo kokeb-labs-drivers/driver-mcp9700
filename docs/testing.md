@@ -31,7 +31,7 @@ compare the driver with it.
 | [`test_errors.cpp`](../tests/test_errors.cpp) | The base `Error` values; every chip-specific value is returned; the never-returned values stay unreturned |
 | [`test_lifecycle.cpp`](../tests/test_lifecycle.cpp) | Construct, start, stop, restart; no traffic before start; the supply pin levels |
 | [`test_faults.cpp`](../tests/test_faults.cpp) | Each model fault maps to its error; bus failures; the precedence rule |
-| [`test_contract.cpp`](../tests/test_contract.cpp) | The order of the port calls, a stopped driver's silence, zero values on failure, the log text, `noexcept`, no heap |
+| [`test_contract.cpp`](../tests/test_contract.cpp) | The order of the port calls, a stopped driver's silence, zero values on failure, the log text, `noexcept`, no heap ([`test_heap_calls.cpp`](../tests/test_heap_calls.cpp) counts the allocations) |
 | [`test_timing.cpp`](../tests/test_timing.cpp) | The settle wait, the sample intervals and the exact number of conversions |
 | [`test_calibration.cpp`](../tests/test_calibration.cpp) | The offset is added after the window check |
 | [`test_boundaries.cpp`](../tests/test_boundaries.cpp) | The window edges to the millivolt, the saturation threshold, the spread limit, divider rounding, the `Custom` limits |

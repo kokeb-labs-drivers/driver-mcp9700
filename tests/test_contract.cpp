@@ -8,7 +8,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <cstdlib>
 #include <new>
 #include <string_view>
 #include <type_traits>
@@ -21,15 +20,10 @@
 using mcp9700::Error;
 using mcp9700_test::Fault;
 using mcp9700_test::FullPort;
+using mcp9700_test::HeapCalls;
 using mcp9700_test::ScriptPort;
 
 namespace {
-
-/// Calls of the global operator new since the program started.
-std::size_t& HeapCalls() {
-  static std::size_t calls = 0;
-  return calls;
-}
 
 /// Records every port call as one letter: U ADC bring-up, P pin ACTIVE, p pin INACTIVE, D delay,
 /// C conversion, L log.
@@ -118,24 +112,6 @@ const char* StartupLog(Fault fault, int32_t temperature_mc) {
 }
 
 } // namespace
-
-// The test program's operator new counts its calls, so a test can prove that the driver makes none.
-void* operator new(std::size_t size) {
-  ++HeapCalls();
-  // NOLINTNEXTLINE(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory)
-  void* memory = std::malloc((size > 0U) ? size : 1U);
-  if (memory == nullptr) {
-    std::abort();
-  }
-  return memory;
-}
-void operator delete(void* memory) noexcept {
-  std::free(memory); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory)
-}
-void operator delete(void* memory, std::size_t size) noexcept {
-  (void)size;
-  std::free(memory); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory)
-}
 
 // Verifies: REQ-MCP9700-003, REQ-MCP9700-004, REQ-MCP9700-008, REQ-MCP9700-011
 TEST_CASE("The port calls of a start are in order, a second start makes none, a stop only "
