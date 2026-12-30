@@ -19,7 +19,7 @@ permissions:
 jobs:
   traceability:
     # Pinned to the commit of kokeb-labs/ci-tools#105 until a ci-tools release has this workflow; then @v1.
-    uses: kokeb-labs/ci-tools/.github/workflows/ru-traceability.yml@490e029784d3e5d3e8267587b6583a797bc61447
+    uses: kokeb-labs/ci-tools/.github/workflows/ru-traceability.yml@d89b12c69f502dfe852ee4d14af04e8cfded9c78  # v1.35.0
     permissions:
       contents: read
     with:

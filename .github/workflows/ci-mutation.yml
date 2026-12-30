@@ -1,6 +1,6 @@
 ---
 # Mutation testing of the driver's headers and source: one edit at a time (ci-tools ru-mutation, pinned to the commit of
-# v1.33.0), each built and tested with ctest; a mutant no test kills is a guard no test checks. The mutants are the
+# v1.35.0), each built and tested with ctest; a mutant no test kills is a guard no test checks. The mutants are the
 # generated operators over inc/ and src/ (the driver has no tools/mutants catalogue yet). A pull request mutates only
 # the lines it changes; a push to main or a tag mutates everything.
 # Pilot policy: level standard (80 % of the scored mutants killed), enforced. The first full run killed 84.5 %; the
@@ -28,7 +28,7 @@ permissions:
 jobs:
   mutation:
     name: Mutation testing
-    uses: kokeb-labs/ci-tools/.github/workflows/ru-mutation.yml@6e1a2c05bdfca17691e7f8ae9861b75cada52d9e  # v1.33.0
+    uses: kokeb-labs/ci-tools/.github/workflows/ru-mutation.yml@d89b12c69f502dfe852ee4d14af04e8cfded9c78  # v1.35.0
     permissions:
       contents: read
     with:
