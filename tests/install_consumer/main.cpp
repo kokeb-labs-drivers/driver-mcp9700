@@ -33,7 +33,5 @@ int main() {
   mcp9700::MCP9700<ZeroPort> sensor(port);
   // 0 mV is outside the sensor's range, so EnsureInitialized() must fail with NoDevice.
   const auto r = sensor.EnsureInitialized();
-  return (r.error == mcp9700::Error::NoDevice && mcp9700::GetDriverVersion()[0] != '\0')
-             ? 0
-             : 1;
+  return (r.error == mcp9700::Error::NoDevice && mcp9700::GetDriverVersion()[0] != '\0') ? 0 : 1;
 }

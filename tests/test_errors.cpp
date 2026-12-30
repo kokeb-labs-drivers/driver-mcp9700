@@ -21,7 +21,8 @@ static_assert(static_cast<int>(Error::Ok) == 0 && static_cast<int>(Error::Bus) =
                   static_cast<int>(Error::DeviceIdMismatch) == 5 &&
                   static_cast<int>(Error::Unsupported) == 9 &&
                   static_cast<int>(Error::OutputLow) == 16 &&
-                  static_cast<int>(Error::Unstable) == 19 && static_cast<int>(Error::NoDevice) == 20,
+                  static_cast<int>(Error::Unstable) == 19 &&
+                  static_cast<int>(Error::NoDevice) == 20,
               "the Error values are fixed (standards/driver.md)");
 
 namespace {
@@ -98,7 +99,7 @@ TEST_CASE("ToString names every value, and an out-of-enum value is Unknown") {
                        Error::Bus,         Error::Timeout,        Error::DeviceIdMismatch,
                        Error::Crc,         Error::Busy,           Error::DeviceFault,
                        Error::Unsupported, Error::OutputLow,      Error::OutputHigh,
-                       Error::Saturated,   Error::Unstable, Error::NoDevice};
+                       Error::Saturated,   Error::Unstable,       Error::NoDevice};
   for (const Error e : all) {
     CHECK(std::strcmp(mcp9700::ToString(e), "Unknown") != 0);
   }
