@@ -92,6 +92,7 @@ void Sweep(const Part& p, uint16_t samples, double noise_mv) {
 
 } // namespace
 
+// Verifies: REQ-MCP9700-012, REQ-MCP9700-025
 TEST_CASE("Every named variant and every synthetic custom part tracks the "
           "model, -60 to +160 C") {
   Part parts[16];
@@ -105,6 +106,8 @@ TEST_CASE("Every named variant and every synthetic custom part tracks the "
   }
 }
 
+// Verifies: REQ-MCP9700-012, REQ-MCP9700-014, REQ-MCP9700-015, REQ-MCP9700-016, REQ-MCP9700-017
+// Verifies: REQ-MCP9700-022
 TEST_CASE("The driver equals the oracle over random conversions of random "
           "valid configurations") {
   mcp9700_test::Rng rng;
@@ -151,7 +154,7 @@ TEST_CASE("The driver equals the oracle over random conversions of random "
     if (expect.error == Error::Ok) {
       REQUIRE(init.ok());
     } else {
-      CHECK_EQ(init.error, Error::DeviceIdMismatch);
+      CHECK_EQ(init.error, Error::NoDevice);
     }
     port.next = 0;
     for (std::size_t i = 0; i < total; ++i) {

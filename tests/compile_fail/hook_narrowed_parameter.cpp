@@ -7,6 +7,7 @@
  *
  * EXPECT: AdcPort
  */
+// Verifies: REQ-MCP9700-032
 #include <cstddef>
 #include <cstdint>
 

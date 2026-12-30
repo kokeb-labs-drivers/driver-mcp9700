@@ -49,6 +49,10 @@
  * `-DMCP9700_BUILD_FUZZERS=ON`), and as a plain executable that replays the
  * corpus in tests/fuzz/corpus/ as a CTest on any compiler.
  */
+// Verifies: REQ-MCP9700-002, REQ-MCP9700-003, REQ-MCP9700-005, REQ-MCP9700-006, REQ-MCP9700-008
+// Verifies: REQ-MCP9700-010, REQ-MCP9700-011, REQ-MCP9700-012, REQ-MCP9700-014, REQ-MCP9700-015
+// Verifies: REQ-MCP9700-016, REQ-MCP9700-017, REQ-MCP9700-018, REQ-MCP9700-019, REQ-MCP9700-021
+// Verifies: REQ-MCP9700-023, REQ-MCP9700-024, REQ-MCP9700-034
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -163,7 +167,7 @@ public:
 
   void Log(mcp9700::LogLevel level, const char* message) noexcept {
     (void)level;
-    Check((message != nullptr) && (message[0] != '\0'));
+    Check(mcp9700_test::IsPlainText(message));
     logs++;
     warnings += (level == mcp9700::LogLevel::Warning) ? 1 : 0;
   }
@@ -215,11 +219,11 @@ using Driver = mcp9700::MCP9700<FuzzPort>;
 /// `DeviceFault` never.
 bool KnownError(Error e) noexcept {
   if ((e == Error::Timeout) || (e == Error::Crc) || (e == Error::Busy) ||
-      (e == Error::DeviceFault)) {
+      (e == Error::DeviceFault) || (e == Error::DeviceIdMismatch)) {
     return false;
   }
   const auto v = static_cast<uint8_t>(e);
-  return (v <= 9U) || ((v >= 16U) && (v <= 19U));
+  return (v <= 9U) || ((v >= 16U) && (v <= 20U));
 }
 
 /// A configuration from the fuzzer's bytes; sometimes invalid on purpose.
@@ -377,7 +381,7 @@ void CheckStart(Driver& d, FuzzPort& port, const mcp9700::Config& c, bool was_up
     Check(d.IsInitialized());
   } else {
     Check(!d.IsInitialized());
-    if (r.error == Error::DeviceIdMismatch) {
+    if (r.error == Error::NoDevice) {
       Check(Oracle(c, port).error != Error::Ok);
     }
     if (port.active_writes == 1) { // the sensor was powered: it is switched off

@@ -167,7 +167,7 @@ int read_board_temperature(MyPort& port, int32_t& milli_celsius) {
   mcp9700::MCP9700<MyPort> sensor(port); // no I/O yet: an MCP9700 on a 12 bit, 3.3 V ADC
 
   if (auto r = sensor.EnsureInitialized(); !r) { // 1. ADC up, settle, one validated reading
-    return static_cast<int>(r.error);            //    DeviceIdMismatch: wrong channel or no sensor
+    return static_cast<int>(r.error);            //    NoDevice: wrong channel or no sensor
   }
   const auto t = sensor.ReadTemperatureMilliC(); // 2. discard 1, average 8, check, convert
   if (!t) {
@@ -370,6 +370,9 @@ produce each error the driver can return. A fuzzer fails conversions and returns
 driver's promises after every call. CI also
 builds for Cortex-M and gates coverage, complexity, sanitizers, fuzzing, clang-tidy, cppcheck and the handbook
 rules (`.kokeb/handbook.yml`). See [Testing and CI](docs/testing.md), which lists every gate and its limit.
+
+**Requirements traced to host tests; not verified on hardware; not certified.** The list of
+requirements and the tests of each one: [Verification](docs/verification.md).
 
 ## License
 

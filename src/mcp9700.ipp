@@ -11,6 +11,7 @@ namespace mcp9700 {
 
 namespace detail {
 
+// Implements: REQ-MCP9700-012, REQ-MCP9700-014, REQ-MCP9700-015, REQ-MCP9700-016
 inline Result<Measurement> Evaluate(const Config& config, const VariantSpec& spec,
                                     const Samples& samples) noexcept {
   // Clipped ADC: a conversion within one step of the declared full scale, or
@@ -63,6 +64,7 @@ Result<void> MCP9700<Port>::EnsureInitialized() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-MCP9700-002, REQ-MCP9700-003, REQ-MCP9700-008
 template <AdcPort Port>
 Result<void> MCP9700<Port>::initialize() noexcept {
   const auto spec = ResolveSpec(config_);
@@ -95,6 +97,7 @@ Result<void> MCP9700<Port>::initialize() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-MCP9700-007@2
 template <AdcPort Port>
 Result<void> MCP9700<Port>::failStartup(Error reason) noexcept {
   // Best effort: switchOff() logs a failure, and the start-up error below is what the caller needs.
@@ -103,7 +106,7 @@ Result<void> MCP9700<Port>::failStartup(Error reason) noexcept {
     return Result<void>::Failure(Error::Bus);
   }
   detail::Log(port_, LogLevel::Error, detail::StartupReason(reason));
-  return Result<void>::Failure(Error::DeviceIdMismatch);
+  return Result<void>::Failure(Error::NoDevice);
 }
 
 template <AdcPort Port>
@@ -117,6 +120,7 @@ Result<void> MCP9700<Port>::switchOff() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-MCP9700-008
 template <AdcPort Port>
 Result<void> MCP9700<Port>::Deinitialize() noexcept {
   if (!initialized_) {
@@ -127,6 +131,7 @@ Result<void> MCP9700<Port>::Deinitialize() noexcept {
   return switchOff();
 }
 
+// Implements: REQ-MCP9700-005, REQ-MCP9700-008
 template <AdcPort Port>
 Result<void> MCP9700<Port>::Sleep() noexcept {
   if (!initialized_) {
@@ -139,6 +144,7 @@ Result<void> MCP9700<Port>::Sleep() noexcept {
   }
 }
 
+// Implements: REQ-MCP9700-005, REQ-MCP9700-022
 template <AdcPort Port>
 Result<Measurement> MCP9700<Port>::ReadMeasurement() noexcept {
   if (!initialized_) {
@@ -172,6 +178,7 @@ Result<uint32_t> MCP9700<Port>::ReadOutputMv() noexcept {
   return Result<uint32_t>::Success(reading.value.output_mv);
 }
 
+// Implements: REQ-MCP9700-005
 template <AdcPort Port>
 Result<uint32_t> MCP9700<Port>::ReadRawPortMv() noexcept {
   if (!initialized_) {
@@ -204,6 +211,7 @@ Result<uint32_t> MCP9700<Port>::readOnce() noexcept {
   return Result<uint32_t>::Success(mv);
 }
 
+// Implements: REQ-MCP9700-018
 template <AdcPort Port>
 Result<detail::Samples> MCP9700<Port>::collect() noexcept {
   const uint32_t discard = config_.discard_conversions;

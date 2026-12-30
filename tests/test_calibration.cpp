@@ -12,6 +12,7 @@
 using mcp9700::Error;
 using mcp9700_test::MinimalPort;
 
+// Verifies: REQ-MCP9700-022
 TEST_CASE("offset_cal_mc corrects a part that reads 3 C high") {
   MinimalPort port;
   port.state.accuracy_offset_mc = 3000;
@@ -30,6 +31,7 @@ TEST_CASE("offset_cal_mc corrects a part that reads 3 C high") {
   CHECK(after.value > 24'900 && after.value < 25'100);
 }
 
+// Verifies: REQ-MCP9700-022
 TEST_CASE("The calibration is added after the window check: the result may "
           "leave the window") {
   mcp9700_test::ScriptPort port;

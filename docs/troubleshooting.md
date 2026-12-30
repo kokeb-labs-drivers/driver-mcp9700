@@ -19,7 +19,7 @@ Compare it with a multimeter on VOUT. If they differ, the problem is the port or
 | --- | --- | --- |
 | `EnsureInitialized()` returns `InvalidArgument` | `Validate()` failed: a field out of range, a named variant with a `custom` field set, `High` on a part without it, an incomplete `Custom` | Call `mcp9700::Validate(config)` and compare with [Configuration](configuration.md); nothing was sent |
 | `EnsureInitialized()` returns `Bus` | The port's ADC bring-up, a conversion or the supply pin failed | Check the unit, the channel and the calibration in the port; the log line names the step |
-| `EnsureInitialized()` returns `DeviceIdMismatch` | No plausible, stable, unclipped output: the log line before it says which check failed | See the four rows below |
+| `EnsureInitialized()` returns `NoDevice` | No plausible, stable, unclipped output: the log line before it says which check failed | See the four rows below |
 | `OutputLow` (or "start-up output too low") | The sensor is unpowered, VOUT is grounded or open, the wrong channel, or the supply pin is not driven | Measure VDD and VOUT; check `Config::channel`; with an enable pin check the port drives it ACTIVE |
 | `OutputHigh` ("too high") | VOUT shorted to the supply, a wrong variant (an MCP9701 declared as an MCP9700), or a mis-scaled ADC | Check the part marking against `Config::variant`; check a divider is declared |
 | `Saturated` ("at the ADC full scale") | The ADC clipped: an open input pulled high, an attenuation too small, or a declared full scale that is too high | Measure the pin; declare the port's real full scale; for a floating input fix the wiring |

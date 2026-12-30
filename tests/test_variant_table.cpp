@@ -92,6 +92,7 @@ Error V(const Config& c) {
 
 } // namespace
 
+// Verifies: REQ-MCP9700-013
 TEST_CASE("The table equals the datasheet rows value by value") {
   for (std::size_t i = 0; i < 5; ++i) {
     const auto& r = mcp9700::kVariantTable[i];
@@ -123,6 +124,7 @@ TEST_CASE("The table equals the datasheet rows value by value") {
   }
 }
 
+// Verifies: REQ-MCP9700-013, REQ-MCP9700-026
 TEST_CASE("ConfigFor passes Validate for every named variant, and GetSpec "
           "returns the row") {
   for (std::size_t i = 0; i < 5; ++i) {
@@ -136,6 +138,7 @@ TEST_CASE("ConfigFor passes Validate for every named variant, and GetSpec "
   CHECK_EQ(V(mcp9700::HighTemperaturePreset()), Error::Ok);
 }
 
+// Verifies: REQ-MCP9700-027
 TEST_CASE("Custom: the transfer function limits at every boundary") {
   Config c = ValidCustom();
   CHECK_EQ(V(c), Error::Ok);
@@ -191,6 +194,7 @@ TEST_CASE("Custom: the transfer function limits at every boundary") {
   CHECK_EQ(V(c), Error::InvalidArgument);
 }
 
+// Verifies: REQ-MCP9700-027
 TEST_CASE("Custom: the accuracy declaration") {
   Config c = ValidCustom();
   c.custom.accuracy_min_mc = 0;
@@ -214,6 +218,7 @@ TEST_CASE("Custom: the accuracy declaration") {
   CHECK_EQ(V(c), Error::InvalidArgument);
 }
 
+// Verifies: REQ-MCP9700-027
 TEST_CASE("Custom: an unset declaration, High and a bad variant are rejected") {
   Config c{};
   c.variant = Variant::Custom;
@@ -227,6 +232,7 @@ TEST_CASE("Custom: an unset declaration, High and a bad variant are rejected") {
   CHECK_EQ(mcp9700::ResolveSpec(c).error, Error::InvalidArgument);
 }
 
+// Verifies: REQ-MCP9700-027
 TEST_CASE("A named variant rejects every non-zero custom field, one test per field") {
   for (std::size_t field = 0; field < 6; ++field) {
     Config c{};
@@ -255,6 +261,7 @@ TEST_CASE("A named variant rejects every non-zero custom field, one test per fie
   }
 }
 
+// Verifies: REQ-MCP9700-027
 TEST_CASE("High is accepted only where the row has it") {
   const bool expect[5] = {true, false, true, false, false};
   for (std::size_t i = 0; i < 5; ++i) {

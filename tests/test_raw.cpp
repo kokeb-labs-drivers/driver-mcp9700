@@ -11,6 +11,7 @@
 
 using mcp9700::Error;
 
+// Verifies: REQ-MCP9700-023, REQ-MCP9700-024
 TEST_CASE("ReadRawPortMv: one conversion, unscaled, unchecked; "
           "GetLastRawPortMv follows every "
           "conversion") {

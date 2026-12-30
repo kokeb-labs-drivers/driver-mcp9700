@@ -41,6 +41,7 @@ Error Read9700(uint32_t mv) {
 
 } // namespace
 
+// Verifies: REQ-MCP9700-014
 TEST_CASE("MCP9700: 20 mV (-48 C) and 1830 mV (+133 C) are accepted, one mV "
           "beyond is not") {
   CHECK_EQ(Read9700(20), Error::Ok);
@@ -49,12 +50,14 @@ TEST_CASE("MCP9700: 20 mV (-48 C) and 1830 mV (+133 C) are accepted, one mV "
   CHECK_EQ(Read9700(1831), Error::OutputHigh);
 }
 
+// Verifies: REQ-MCP9700-014
 TEST_CASE("High class accepts 2080 mV (+158 C) and rejects 2081") {
   const Config c = mcp9700::HighTemperaturePreset();
   CHECK_EQ(Read(c, 2080), Error::Ok);
   CHECK_EQ(Read(c, 2081), Error::OutputHigh);
 }
 
+// Verifies: REQ-MCP9700-014
 TEST_CASE("MCP9701: 49 mV (-18 C) and 2993 mV are accepted, 48 and 2994 are not") {
   const Config c = mcp9700::Mcp9701Preset();
   Config wide = c;
@@ -65,6 +68,7 @@ TEST_CASE("MCP9701: 49 mV (-18 C) and 2993 mV are accepted, 48 and 2994 are not"
   CHECK_EQ(Read(wide, 2994), Error::OutputHigh);
 }
 
+// Verifies: REQ-MCP9700-014
 TEST_CASE("range_margin_mc 0 puts the edges at -40 C / 100 mV and +125 C / 1750 mV") {
   Config c{};
   c.range_margin_mc = 0;
@@ -74,6 +78,7 @@ TEST_CASE("range_margin_mc 0 puts the edges at -40 C / 100 mV and +125 C / 1750 
   CHECK_EQ(Read(c, 1751), Error::OutputHigh);
 }
 
+// Verifies: REQ-MCP9700-014
 TEST_CASE("Custom 0 mV, 10 mV/C, 0 to 150 C: the part's own minimum is 0 mV "
           "(limit O-12)") {
   Config c = mcp9700_test::CustomConfig(mcp9700_test::chip::kSynthetics[0]);
@@ -87,6 +92,7 @@ TEST_CASE("Custom 0 mV, 10 mV/C, 0 to 150 C: the part's own minimum is 0 mV "
   CHECK_EQ(Read(c, 0), Error::Ok);
 }
 
+// Verifies: REQ-MCP9700-015
 TEST_CASE("Saturation: full scale minus one LSB is the boundary, at every "
           "resolution") {
   Config c{};
@@ -104,6 +110,7 @@ TEST_CASE("Saturation: full scale minus one LSB is the boundary, at every "
   CHECK_EQ(mcp9700::detail::AdcLsbMv(c), 13U);
 }
 
+// Verifies: REQ-MCP9700-016
 TEST_CASE("The spread limit: exactly max_spread_mv passes, one more is Unstable") {
   ScriptPort port;
   Config c{};
@@ -124,6 +131,7 @@ TEST_CASE("The spread limit: exactly max_spread_mv passes, one more is Unstable"
   CHECK_EQ(sensor.ReadMeasurement().error, Error::Unstable);
 }
 
+// Verifies: REQ-MCP9700-012, REQ-MCP9700-021
 TEST_CASE("Dividers: 2/1 and 3/2 scale the pin back to VOUT and round half "
           "away from zero") {
   ScriptPort port;
@@ -147,8 +155,10 @@ TEST_CASE("Dividers: 2/1 and 3/2 scale the pin back to VOUT and round half "
   m = b.ReadMeasurement();
   CHECK_EQ(m.value.output_mv, 752U);
   CHECK_EQ(m.value.temperature_mc, 25'150);
+  CHECK_EQ(b.ReadOutputMv().value, 752U);
 }
 
+// Verifies: REQ-MCP9700-012, REQ-MCP9700-026
 TEST_CASE("Extremes: 64 samples, divider 65535 and a 10 V full scale do not "
           "overflow") {
   ScriptPort port;
@@ -166,7 +176,7 @@ TEST_CASE("Extremes: 64 samples, divider 65535 and a 10 V full scale do not "
   c.divider_den = 1;
   Sensor big(port, c);
   port.Set(9998);
-  CHECK_EQ(big.EnsureInitialized().error, Error::DeviceIdMismatch);
+  CHECK_EQ(big.EnsureInitialized().error, Error::NoDevice);
   Config n = c;
   n.divider_num = 1;
   Sensor tiny(port, n);
@@ -174,6 +184,7 @@ TEST_CASE("Extremes: 64 samples, divider 65535 and a 10 V full scale do not "
   REQUIRE(tiny.EnsureInitialized().ok());
 }
 
+// Verifies: REQ-MCP9700-030
 TEST_CASE("ResolutionMilliC: one ADC step at the slope, rounded up") {
   ScriptPort port;
   Sensor a(port);
@@ -187,6 +198,7 @@ TEST_CASE("ResolutionMilliC: one ADC step at the slope, rounded up") {
   CHECK_EQ(a.GetSpec().value.v0_mv, 500U);
 }
 
+// Verifies: REQ-MCP9700-014
 TEST_CASE("The ground-fault floor of the default window, per variant, as documented") {
   // The lowest conversion accepted is v0 + tc x (minimum - 8 C): a VOUT shorted to ground is
   // recognised only when the ADC reports below it (docs/configuration.md, "The ground-fault
@@ -201,6 +213,7 @@ TEST_CASE("The ground-fault floor of the default window, per variant, as documen
   }
 }
 
+// Verifies: REQ-MCP9700-014
 TEST_CASE(
     "A smaller margin lifts the floor: 2 C gives 80 mV on an MCP9700 and 166 mV on an MCP9701") {
   Config c{};

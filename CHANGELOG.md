@@ -6,8 +6,18 @@ version bump (a minor bump before 1.0).
 
 ## [Unreleased]
 
+### Breaking
+
+- A start that finds no usable sensor returns the new `Error::NoDevice` (20) instead of `DeviceIdMismatch`: the
+  sensor has no identity register. `DeviceIdMismatch` stays in the enum and is no longer returned.
+
 ### Added
 
+- Requirements traceability (pilot, report only): `docs/requirements.yml` lists 36 proposed requirements, each test names
+  the ones it verifies, and `docs/verification.md` and the promises of the contract page are generated from both. The
+  `Traceability` job reads the results from the host tests of the same run. A release carries the CI reports as zips.
+- Host tests for promises that had none: the exact order of the port calls, no port call from a stopped driver, a zero
+  value with every error, the text of every log line, `noexcept` on every member function, and no heap allocation.
 - MCP970x driver, first version: the MCP9700, MCP9700A, MCP9700B, MCP9701 and MCP9701A analog temperature sensors
   as rows of one variant table, plus an explicit `Custom` variant for other first-order linear sensors.
 - Integer core: milli-degrees and millivolts, one optional `ToCelsius()` helper; the standard millivolt ADC hook.
