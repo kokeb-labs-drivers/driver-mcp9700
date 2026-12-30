@@ -30,7 +30,7 @@ TEST_CASE("The settle knob is the only protection: t_ON 3000 us fails at 2400 "
   FullPort short_wait;
   short_wait.state.turn_on_us = 3000.0;
   mcp9700::MCP9700<FullPort> a(short_wait);
-  CHECK_EQ(a.EnsureInitialized().error, Error::DeviceIdMismatch);
+  CHECK_EQ(a.EnsureInitialized().error, Error::NoDevice);
   FullPort long_wait;
   long_wait.state.turn_on_us = 3000.0;
   mcp9700::Config c{};

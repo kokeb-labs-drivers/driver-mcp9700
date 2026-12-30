@@ -106,7 +106,7 @@ const char* StartupLog(Fault fault, int32_t temperature_mc) {
   port.state.fault = fault;
   port.state.temperature_mc = temperature_mc;
   mcp9700::MCP9700<FullPort> sensor(port);
-  CHECK_EQ(sensor.EnsureInitialized().error, Error::DeviceIdMismatch);
+  CHECK_EQ(sensor.EnsureInitialized().error, Error::NoDevice);
   CHECK_EQ(port.log_lines, 1);
   return port.last_log;
 }
@@ -293,7 +293,7 @@ TEST_CASE("A whole life of the driver, errors included, makes no heap allocation
   port.state.fault = Fault::StuckLow;
   CHECK_EQ(sensor.ReadMeasurement().error, Error::OutputLow);
   CHECK(sensor.Sleep().ok());
-  CHECK_EQ(sensor.EnsureInitialized().error, Error::DeviceIdMismatch);
+  CHECK_EQ(sensor.EnsureInitialized().error, Error::NoDevice);
   CHECK(sensor.Deinitialize().ok());
   CHECK_EQ(HeapCalls(), before + 1U);
 }

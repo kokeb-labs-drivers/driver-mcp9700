@@ -21,7 +21,7 @@ static_assert(static_cast<int>(Error::Ok) == 0 && static_cast<int>(Error::Bus) =
                   static_cast<int>(Error::DeviceIdMismatch) == 5 &&
                   static_cast<int>(Error::Unsupported) == 9 &&
                   static_cast<int>(Error::OutputLow) == 16 &&
-                  static_cast<int>(Error::Unstable) == 19,
+                  static_cast<int>(Error::Unstable) == 19 && static_cast<int>(Error::NoDevice) == 20,
               "the Error values are fixed (standards/driver.md)");
 
 namespace {
@@ -71,14 +71,14 @@ void RunScenarios() {
     MinimalPort port;
     port.state.wired_channel = 5;
     mcp9700::MCP9700<MinimalPort> s(port);
-    Record(s.EnsureInitialized().error); // DeviceIdMismatch
+    Record(s.EnsureInitialized().error); // NoDevice
   }
 }
 
 } // namespace
 
-// Verifies: REQ-MCP9700-035
-TEST_CASE("Every chip-specific Error is returned, and the four base values "
+// Verifies: REQ-MCP9700-035@2
+TEST_CASE("Every chip-specific Error is returned, and the five base values "
           "never are") {
   RunScenarios();
   for (int v = 0; v < 256; ++v) {
@@ -87,7 +87,7 @@ TEST_CASE("Every chip-specific Error is returned, and the four base values "
       continue;
     }
     const bool never = (e == Error::Timeout) || (e == Error::Crc) || (e == Error::Busy) ||
-                       (e == Error::DeviceFault);
+                       (e == Error::DeviceFault) || (e == Error::DeviceIdMismatch);
     CHECK(Seen().at(static_cast<std::size_t>(v)) != never);
     CHECK((v < 10) || (v >= kFirstChipSpecific));
   }
@@ -98,7 +98,7 @@ TEST_CASE("ToString names every value, and an out-of-enum value is Unknown") {
                        Error::Bus,         Error::Timeout,        Error::DeviceIdMismatch,
                        Error::Crc,         Error::Busy,           Error::DeviceFault,
                        Error::Unsupported, Error::OutputLow,      Error::OutputHigh,
-                       Error::Saturated,   Error::Unstable};
+                       Error::Saturated,   Error::Unstable, Error::NoDevice};
   for (const Error e : all) {
     CHECK(std::strcmp(mcp9700::ToString(e), "Unknown") != 0);
   }

@@ -14,8 +14,8 @@
 schema: kokeb.requirements/1
 component: MCP9700
 approval:
-  by: null
-  date: null
+  by: Nebiyu Tadesse
+  date: 2026-12-30
 
 requirements:
   # --- Start and stop ---
@@ -26,7 +26,7 @@ requirements:
     source: Design decision (Kokeb Labs driver standard)
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-002
     version: 1
     topic: Start and stop
@@ -36,7 +36,7 @@ requirements:
     safety: true
     failure: The sensor is read with a wrong scale or range, and the temperature looks plausible.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-003
     version: 1
     topic: Start and stop
@@ -47,7 +47,7 @@ requirements:
     safety: true
     failure: A reading taken before the output has settled is used as a temperature.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-004
     version: 1
     topic: Start and stop
@@ -55,7 +55,7 @@ requirements:
     source: Design decision (Kokeb Labs driver standard)
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-005
     version: 1
     topic: Start and stop
@@ -66,7 +66,7 @@ requirements:
     safety: true
     failure: A stopped or unpowered sensor is read, or is powered unasked.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-006
     version: 1
     topic: Start and stop
@@ -76,17 +76,17 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-007
-    version: 1
+    version: 2
     topic: Start and stop
     text: >-
-      A start that finds no plausible, stable, unclipped output on the channel returns `DeviceIdMismatch`.
+      A start that finds no plausible, stable, unclipped output on the channel returns `NoDevice`.
     source: "DS20001942 L, 3.2, p. 9 (output range); the part has no identity register, so this is a design decision"
     safety: true
     failure: A missing, unpowered or wrongly wired sensor is accepted.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-008
     version: 1
     topic: Start and stop
@@ -94,9 +94,10 @@ requirements:
       With `GpioSet()`, only `EnsureInitialized()` drives the supply pin `ACTIVE`; `Deinitialize()` and `Sleep()`
       drive it `INACTIVE`.
     source: "DS20001942 L, 4.2, p. 11 (shutdown from an I/O pin)"
-    safety: false
+    safety: true
+    failure: The sensor is powered, or left powered, without the application asking.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-009
     version: 1
     topic: Start and stop
@@ -104,7 +105,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-010
     version: 1
     topic: Start and stop
@@ -114,7 +115,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
 
   # --- Reading ---
   - id: REQ-MCP9700-011
@@ -126,7 +127,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-012
     version: 1
     topic: Reading
@@ -137,7 +138,7 @@ requirements:
     safety: true
     failure: The temperature is wrong and looks right.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-013
     version: 1
     topic: Reading
@@ -148,7 +149,7 @@ requirements:
     safety: true
     failure: Every temperature of that part is wrong and looks right.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-014
     version: 1
     topic: Reading
@@ -159,7 +160,7 @@ requirements:
     safety: true
     failure: A shorted, open or unpowered sensor reads as a real temperature.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-015
     version: 1
     topic: Reading
@@ -168,7 +169,7 @@ requirements:
     safety: true
     failure: A clipped ADC hides a higher temperature.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-016
     version: 1
     topic: Reading
@@ -177,7 +178,7 @@ requirements:
     safety: true
     failure: A floating or disturbed line is averaged into a temperature.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-017
     version: 1
     topic: Reading
@@ -187,7 +188,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-018
     version: 1
     topic: Reading
@@ -196,15 +197,16 @@ requirements:
     safety: true
     failure: A failed conversion is averaged into a temperature.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-019
     version: 1
     topic: Reading
     text: A failed call returns the value zero, never a partial or an earlier reading.
     source: Design decision
-    safety: false
+    safety: true
+    failure: A caller that ignores the error uses a partial or old value as a temperature.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-020
     version: 1
     topic: Reading
@@ -212,7 +214,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-021
     version: 1
     topic: Reading
@@ -222,7 +224,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-022
     version: 1
     topic: Reading
@@ -231,7 +233,7 @@ requirements:
     safety: true
     failure: The correction is lost or applied twice, or it moves the range check.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-023
     version: 1
     topic: Reading
@@ -239,7 +241,7 @@ requirements:
     source: Design decision (Kokeb Labs driver standard)
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-024
     version: 1
     topic: Reading
@@ -249,7 +251,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-025
     version: 1
     topic: Reading
@@ -257,7 +259,7 @@ requirements:
     source: "DS20001942 L, p. 4 (temperature ranges)"
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
 
   # --- Configuration ---
   - id: REQ-MCP9700-026
@@ -268,7 +270,7 @@ requirements:
     safety: true
     failure: A configuration outside the arithmetic's limits gives a wrong temperature.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-027
     version: 1
     topic: Configuration
@@ -279,7 +281,7 @@ requirements:
     safety: true
     failure: A part is read with another part's coefficients or range.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-028
     version: 1
     topic: Configuration
@@ -287,7 +289,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-029
     version: 1
     topic: Configuration
@@ -297,7 +299,7 @@ requirements:
     source: "DS20001942 L, p. 3 (sensor accuracy)"
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-030
     version: 1
     topic: Configuration
@@ -305,7 +307,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-031
     version: 1
     topic: Configuration
@@ -313,7 +315,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
 
   # --- Port and build ---
   - id: REQ-MCP9700-032
@@ -324,7 +326,7 @@ requirements:
     source: Design decision (Kokeb Labs driver standard)
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-033
     version: 1
     topic: Port and build
@@ -333,7 +335,7 @@ requirements:
     source: Design decision (Kokeb Labs driver standard)
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-034
     version: 1
     topic: Port and build
@@ -341,15 +343,15 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-035
-    version: 1
+    version: 2
     topic: Port and build
-    text: Each chip-specific error is returned by some call, and `Timeout`, `Crc`, `Busy` and `DeviceFault` never are.
+    text: Each chip-specific error is returned by some call, and `Timeout`, `DeviceIdMismatch`, `Crc`, `Busy` and `DeviceFault` never are.
     source: Design decision (Kokeb Labs driver standard)
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-036
     version: 1
     topic: Port and build
@@ -357,4 +359,4 @@ requirements:
     source: Design decision (Kokeb Labs driver standard)
     safety: false
     verify: [test]
-    status: proposed
+    status: approved

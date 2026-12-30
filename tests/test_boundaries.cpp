@@ -176,7 +176,7 @@ TEST_CASE("Extremes: 64 samples, divider 65535 and a 10 V full scale do not "
   c.divider_den = 1;
   Sensor big(port, c);
   port.Set(9998);
-  CHECK_EQ(big.EnsureInitialized().error, Error::DeviceIdMismatch);
+  CHECK_EQ(big.EnsureInitialized().error, Error::NoDevice);
   Config n = c;
   n.divider_num = 1;
   Sensor tiny(port, n);

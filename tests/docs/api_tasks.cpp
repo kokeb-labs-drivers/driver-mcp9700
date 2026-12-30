@@ -28,7 +28,7 @@ mcp9700::Error StartCalibrated(MyPort& port) {
 // --8<-- [start:errors]
 const char* Describe(mcp9700::Error e) {
   switch (e) {
-  case mcp9700::Error::DeviceIdMismatch:
+  case mcp9700::Error::NoDevice:
     return "no plausible, stable output on this channel";
   case mcp9700::Error::OutputLow:
     return "grounded or open input, unpowered sensor, wrong channel";

@@ -206,7 +206,7 @@ public:
    * effort), the driver stays uninitialised and the next call starts again.
    *
    * @return `Ok`, `InvalidArgument` (the configuration fails `Validate()`; no
-   * I/O), `Bus`, or `DeviceIdMismatch` (no plausible, stable output on the
+   * I/O), `Bus`, or `NoDevice` (no plausible, stable output on the
    * channel).
    */
   Result<void> EnsureInitialized() noexcept;

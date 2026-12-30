@@ -51,13 +51,13 @@ TEST_CASE("EnsureInitialized powers the sensor, waits, reads once, then is a no-
   CHECK_EQ(port.gpio_calls, 1);
 }
 
-// Verifies: REQ-MCP9700-006, REQ-MCP9700-007
+// Verifies: REQ-MCP9700-006, REQ-MCP9700-007@2
 TEST_CASE("A failed start stays uninitialised, powers the sensor off and can "
           "be retried") {
   FullPort port;
   port.state.wired_channel = 3; // nothing on channel 0
   mcp9700::MCP9700<FullPort> sensor(port);
-  CHECK_EQ(sensor.EnsureInitialized().error, Error::DeviceIdMismatch);
+  CHECK_EQ(sensor.EnsureInitialized().error, Error::NoDevice);
   CHECK(!sensor.IsInitialized());
   CHECK(!port.state.powered);
   CHECK(!port.last_level_active);

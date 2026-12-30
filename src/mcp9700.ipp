@@ -64,7 +64,7 @@ Result<void> MCP9700<Port>::EnsureInitialized() noexcept {
   return Result<void>::Success();
 }
 
-// Implements: REQ-MCP9700-002, REQ-MCP9700-003
+// Implements: REQ-MCP9700-002, REQ-MCP9700-003, REQ-MCP9700-008
 template <AdcPort Port>
 Result<void> MCP9700<Port>::initialize() noexcept {
   const auto spec = ResolveSpec(config_);
@@ -97,7 +97,7 @@ Result<void> MCP9700<Port>::initialize() noexcept {
   return Result<void>::Success();
 }
 
-// Implements: REQ-MCP9700-007
+// Implements: REQ-MCP9700-007@2
 template <AdcPort Port>
 Result<void> MCP9700<Port>::failStartup(Error reason) noexcept {
   // Best effort: switchOff() logs a failure, and the start-up error below is what the caller needs.
@@ -106,7 +106,7 @@ Result<void> MCP9700<Port>::failStartup(Error reason) noexcept {
     return Result<void>::Failure(Error::Bus);
   }
   detail::Log(port_, LogLevel::Error, detail::StartupReason(reason));
-  return Result<void>::Failure(Error::DeviceIdMismatch);
+  return Result<void>::Failure(Error::NoDevice);
 }
 
 template <AdcPort Port>
@@ -120,6 +120,7 @@ Result<void> MCP9700<Port>::switchOff() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-MCP9700-008
 template <AdcPort Port>
 Result<void> MCP9700<Port>::Deinitialize() noexcept {
   if (!initialized_) {
@@ -130,7 +131,7 @@ Result<void> MCP9700<Port>::Deinitialize() noexcept {
   return switchOff();
 }
 
-// Implements: REQ-MCP9700-005
+// Implements: REQ-MCP9700-005, REQ-MCP9700-008
 template <AdcPort Port>
 Result<void> MCP9700<Port>::Sleep() noexcept {
   if (!initialized_) {

@@ -219,11 +219,11 @@ using Driver = mcp9700::MCP9700<FuzzPort>;
 /// `DeviceFault` never.
 bool KnownError(Error e) noexcept {
   if ((e == Error::Timeout) || (e == Error::Crc) || (e == Error::Busy) ||
-      (e == Error::DeviceFault)) {
+      (e == Error::DeviceFault) || (e == Error::DeviceIdMismatch)) {
     return false;
   }
   const auto v = static_cast<uint8_t>(e);
-  return (v <= 9U) || ((v >= 16U) && (v <= 19U));
+  return (v <= 9U) || ((v >= 16U) && (v <= 20U));
 }
 
 /// A configuration from the fuzzer's bytes; sometimes invalid on purpose.
@@ -381,7 +381,7 @@ void CheckStart(Driver& d, FuzzPort& port, const mcp9700::Config& c, bool was_up
     Check(d.IsInitialized());
   } else {
     Check(!d.IsInitialized());
-    if (r.error == Error::DeviceIdMismatch) {
+    if (r.error == Error::NoDevice) {
       Check(Oracle(c, port).error != Error::Ok);
     }
     if (port.active_writes == 1) { // the sensor was powered: it is switched off

@@ -38,7 +38,7 @@ Each promise is a requirement with the tests that verify it: [Verification](veri
 - A failed start leaves the driver uninitialised and tries to switch the sensor off once it may have been powered.
   The next `EnsureInitialized()` starts again from the beginning.
   ([REQ-MCP9700-006](verification.md#req-mcp9700-006))
-- A start that finds no plausible, stable, unclipped output on the channel returns `DeviceIdMismatch`.
+- A start that finds no plausible, stable, unclipped output on the channel returns `NoDevice`.
   ([REQ-MCP9700-007](verification.md#req-mcp9700-007))
 - With `GpioSet()`, only `EnsureInitialized()` drives the supply pin `ACTIVE`; `Deinitialize()` and `Sleep()` drive
   it `INACTIVE`. ([REQ-MCP9700-008](verification.md#req-mcp9700-008))
@@ -104,8 +104,8 @@ Each promise is a requirement with the tests that verify it: [Verification](veri
   ([REQ-MCP9700-033](verification.md#req-mcp9700-033))
 - Every log line is non-empty plain text, never a format string.
   ([REQ-MCP9700-034](verification.md#req-mcp9700-034))
-- Each chip-specific error is returned by some call, and `Timeout`, `Crc`, `Busy` and `DeviceFault` never are.
-  ([REQ-MCP9700-035](verification.md#req-mcp9700-035))
+- Each chip-specific error is returned by some call, and `Timeout`, `DeviceIdMismatch`, `Crc`, `Busy` and
+  `DeviceFault` never are. ([REQ-MCP9700-035](verification.md#req-mcp9700-035))
 - The version getters return the version of the build system. ([REQ-MCP9700-036](verification.md#req-mcp9700-036))
 
 <!-- /requirements -->
@@ -131,7 +131,7 @@ Not thread-safe; takes no lock. One owner task, or one mutex around every call.
 | `InvalidArgument` | 2 | `Validate()` failed at `EnsureInitialized()`; nothing was sent |
 | `Bus` | 3 | The port's ADC bring-up, a conversion or a pin write failed |
 | `Timeout` | 4 | Never returned |
-| `DeviceIdMismatch` | 5 | Start-up found no plausible, stable, unclipped output on the channel |
+| `DeviceIdMismatch` | 5 | Not returned: the sensor has no identity register |
 | `Crc` | 6 | Never returned |
 | `Busy` | 7 | Never returned |
 | `DeviceFault` | 8 | Never returned |
@@ -140,11 +140,12 @@ Not thread-safe; takes no lock. One owner task, or one mutex around every call.
 | `OutputHigh` | 17 | The temperature is above the specified range plus the margin |
 | `Saturated` | 18 | A conversion is within one ADC step of the declared full scale, or above it |
 | `Unstable` | 19 | The conversions of one reading differ by more than `max_spread_mv` |
+| `NoDevice` | 20 | Start-up found no plausible, stable, unclipped output on the channel |
 
 The base set keeps its values 0 to 9; the four chip-specific values start at 16, and each is returned by a call the
 tests make. `Timeout`, `Crc`, `Busy` and `DeviceFault` stay in the enumeration so a port can share one error type
 across drivers, and a test asserts that this driver never returns them. During `EnsureInitialized()`, `OutputLow`,
-`OutputHigh`, `Saturated` and `Unstable` are reported as `DeviceIdMismatch` with the reason logged; after it, a
+`OutputHigh`, `Saturated` and `Unstable` are reported as `NoDevice` with the reason logged; after it, a
 reading reports them as they are.
 
 When more than one applies, the order is `Bus`, `Saturated`, `Unstable`, then `OutputLow` or `OutputHigh`.

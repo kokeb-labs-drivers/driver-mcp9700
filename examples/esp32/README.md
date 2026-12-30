@@ -49,7 +49,7 @@ I (312) mcp9700_example: MCP970x driver 0.1.0
 I (820) mcp9700_example: 23.456 C (VOUT 735 mV, spread 2 mV)
 ```
 
-An `EnsureInitialized failed: DeviceIdMismatch` line means the start-up reading was not a plausible temperature (the
+An `EnsureInitialized failed: NoDevice` line means the start-up reading was not a plausible temperature (the
 log line before it gives the reason): check VDD, the ADC channel and the wiring first.
 
 ## Files

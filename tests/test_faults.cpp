@@ -49,8 +49,8 @@ TEST_CASE("A floating input that holds a plausible value is NOT detected "
   CHECK_EQ(m.value.output_mv, 800U);
 }
 
-// Verifies: REQ-MCP9700-007
-TEST_CASE("Start-up maps every output fault to DeviceIdMismatch") {
+// Verifies: REQ-MCP9700-007@2
+TEST_CASE("Start-up maps every output fault to NoDevice") {
   const Fault faults[] = {Fault::StuckLow, Fault::FloatHigh, Fault::FloatingDrift, Fault::Spike};
   for (const Fault f : faults) {
     FullPort port;
@@ -58,14 +58,14 @@ TEST_CASE("Start-up maps every output fault to DeviceIdMismatch") {
     port.state.drift_step_mv = 100.0;
     port.state.spike_every = 4;
     mcp9700::MCP9700<FullPort> sensor(port);
-    CHECK_EQ(sensor.EnsureInitialized().error, Error::DeviceIdMismatch);
+    CHECK_EQ(sensor.EnsureInitialized().error, Error::NoDevice);
     CHECK(!port.state.powered);
     CHECK_EQ(port.errors, 1);
   }
   FullPort hot;
   hot.state.temperature_mc = 200'000; // OutputHigh at start-up
   mcp9700::MCP9700<FullPort> sensor(hot);
-  CHECK_EQ(sensor.EnsureInitialized().error, Error::DeviceIdMismatch);
+  CHECK_EQ(sensor.EnsureInitialized().error, Error::NoDevice);
 }
 
 // Verifies: REQ-MCP9700-011
@@ -193,7 +193,7 @@ TEST_CASE("Bus failures at start-up: ADC bring-up, pin write, conversion, "
     port.state.fault = Fault::StuckLow;
     port.gpio_fail_at = 1;
     mcp9700::MCP9700<FullPort> sensor(port);
-    CHECK_EQ(sensor.EnsureInitialized().error, Error::DeviceIdMismatch);
+    CHECK_EQ(sensor.EnsureInitialized().error, Error::NoDevice);
     CHECK_EQ(port.warnings, 1);
   }
   {

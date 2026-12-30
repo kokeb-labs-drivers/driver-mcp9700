@@ -50,7 +50,7 @@ enum class [[nodiscard]] Error : uint8_t {
   InvalidArgument = 2,  ///< `Validate()` failed (at `EnsureInitialized()`); nothing was sent.
   Bus = 3,              ///< The port's ADC bring-up, a conversion or a pin write failed.
   Timeout = 4,          ///< Not returned by this driver.
-  DeviceIdMismatch = 5, ///< Start-up found no plausible, stable output on the channel.
+  DeviceIdMismatch = 5, ///< Not returned by this driver: the sensor has no identity register.
   Crc = 6,              ///< Not returned by this driver.
   Busy = 7,             ///< Not returned by this driver.
   DeviceFault = 8,      ///< Not returned by this driver.
@@ -62,6 +62,7 @@ enum class [[nodiscard]] Error : uint8_t {
                         ///< scale, or above it.
   Unstable = 19,        ///< The conversions of one reading differ by more than
                         ///< `max_spread_mv`.
+  NoDevice = 20,        ///< Start-up found no plausible, stable output on the channel.
 };
 
 /**
@@ -99,6 +100,8 @@ constexpr const char* ToString(Error error) noexcept {
     return "Saturated";
   case Error::Unstable:
     return "Unstable";
+  case Error::NoDevice:
+    return "NoDevice";
   default:
     break;
   }
@@ -129,6 +132,7 @@ struct [[nodiscard]] Result {
   static constexpr Result Success(T v) noexcept {
     return {v, Error::Ok};
   }
+  // Implements: REQ-MCP9700-019
   /**
    * @brief A failed result.
    * @param e Why it failed; never `Error::Ok`.

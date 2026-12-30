@@ -82,7 +82,7 @@ waits `power_on_settle_us` and takes one validated reading. The reading is a wea
 plausible, stable, unclipped output on the channel rules out a dead, grounded or rail-high line, but a floating pin that
 holds a stable mid-scale level passes too (see [Limitations](limitations.md#what-it-does-not-do)). If it fails, the
 sensor is switched off again (best effort), the driver stays uninitialised, and the reason is logged and mapped to
-`DeviceIdMismatch` (or `Bus` when a conversion or the port failed). A failed write of the supply pin also ends in a
+`NoDevice` (or `Bus` when a conversion or the port failed). A failed write of the supply pin also ends in a
 best-effort switch-off, because the write may have powered the sensor.
 
 Next: [Contract](contract.md).

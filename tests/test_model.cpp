@@ -154,7 +154,7 @@ TEST_CASE("The driver equals the oracle over random conversions of random "
     if (expect.error == Error::Ok) {
       REQUIRE(init.ok());
     } else {
-      CHECK_EQ(init.error, Error::DeviceIdMismatch);
+      CHECK_EQ(init.error, Error::NoDevice);
     }
     port.next = 0;
     for (std::size_t i = 0; i < total; ++i) {

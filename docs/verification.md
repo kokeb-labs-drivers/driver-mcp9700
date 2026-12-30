@@ -10,8 +10,8 @@ This page is generated from `docs/requirements.yml` and the tags in the tests; d
 | Count | |
 | --- | --- |
 | Requirements | 36 |
-| Approved by a person | 0 of 36 |
-| Safety requirements | 13 |
+| Approved by a person | 36 of 36 |
+| Safety requirements | 15 |
 | With at least one linked test | 36 |
 | Verified on hardware | 0 of 36 (not run) |
 
@@ -65,7 +65,7 @@ tests run against a model written from the datasheet, so a pass says nothing abo
 
 The constructor is `noexcept`, stores the configuration, makes no port call and cannot fail.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 
 Tests:
@@ -77,7 +77,7 @@ Tests:
 
 `EnsureInitialized()` checks the configuration first. An invalid one returns `InvalidArgument` with no port call.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 - **Safety requirement.** If it fails: The sensor is read with a wrong scale or range, and the temperature looks
   plausible.
@@ -94,7 +94,7 @@ Tests:
 `EnsureInitialized()` brings the ADC up, powers the sensor when the port has `GpioSet()`, waits at least
 `power_on_settle_us`, then takes one validated reading, in that order.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, p. 4 (t_ON, 800 us typical, no maximum); design decision
 - **Safety requirement.** If it fails: A reading taken before the output has settled is used as a temperature.
 - **Code:** `src/mcp9700.ipp`
@@ -113,7 +113,7 @@ Tests:
 
 After a successful start, `EnsureInitialized()` returns `Ok` with no port call.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 
 Tests:
@@ -127,7 +127,7 @@ Tests:
 Before a successful start, and after `Deinitialize()` or `Sleep()`, every call that needs the sensor returns
 `NotInitialized` with no port call. No call starts the sensor as a side effect.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 - **Safety requirement.** If it fails: A stopped or unpowered sensor is read, or is powered unasked.
 - **Code:** `src/mcp9700.ipp`
@@ -145,7 +145,7 @@ Tests:
 A failed start leaves the driver uninitialised and tries to switch the sensor off once it may have been powered. The
 next `EnsureInitialized()` starts again from the beginning.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -157,9 +157,9 @@ Tests:
 
 ### REQ-MCP9700-007
 
-A start that finds no plausible, stable, unclipped output on the channel returns `DeviceIdMismatch`.
+A start that finds no plausible, stable, unclipped output on the channel returns `NoDevice`.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 2
 - **Source:** DS20001942 L, 3.2, p. 9 (output range); the part has no identity register, so this is a design
   decision
 - **Safety requirement.** If it fails: A missing, unpowered or wrongly wired sensor is accepted.
@@ -168,15 +168,17 @@ A start that finds no plausible, stable, unclipped output on the channel returns
 Tests:
 
 - A failed start stays uninitialised, powers the sensor off and can be retried (`tests/test_lifecycle.cpp`)
-- Start-up maps every output fault to DeviceIdMismatch (`tests/test_faults.cpp`)
+- Start-up maps every output fault to NoDevice (`tests/test_faults.cpp`)
 
 ### REQ-MCP9700-008
 
 With `GpioSet()`, only `EnsureInitialized()` drives the supply pin `ACTIVE`; `Deinitialize()` and `Sleep()` drive it
 `INACTIVE`.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, 4.2, p. 11 (shutdown from an I/O pin)
+- **Safety requirement.** If it fails: The sensor is powered, or left powered, without the application asking.
+- **Code:** `src/mcp9700.ipp`
 
 Tests:
 
@@ -189,7 +191,7 @@ Tests:
 
 `Sleep()` on a port without `GpioSet()` returns `Unsupported`, and the driver keeps running.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -201,7 +203,7 @@ Tests:
 A failed switch-off returns `Bus` and leaves the driver uninitialised. `EnsureInitialized()` followed by `Sleep()`
 or `Deinitialize()` retries it.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -217,7 +219,7 @@ Tests:
 A reading sends exactly `discard_conversions + samples` conversions, waits `sample_interval_us` between them and
 after none, leaves the discarded ones out of the result, and never retries.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -234,7 +236,7 @@ Tests:
 The temperature is `(VOUT - V0) / TC` of the mean conversion, computed in integers and rounded once, half away from
 zero, to a milli-degree.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, Equation 4-1, p. 10
 - **Safety requirement.** If it fails: The temperature is wrong and looks right.
 - **Code:** `inc/mcp9700_types.hpp`, `src/mcp9700.ipp`
@@ -256,7 +258,7 @@ Tests:
 V0, TC, the temperature ranges, the supply range and the accuracy bands of the five named parts are the datasheet's
 values.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, pp. 3-4
 - **Safety requirement.** If it fails: Every temperature of that part is wrong and looks right.
 - **Code:** `inc/mcp9700_types.hpp`
@@ -271,7 +273,7 @@ Tests:
 A reading is never clamped: below the specified range minus `range_margin_mc` it is `OutputLow`, above the range
 plus the margin it is `OutputHigh`.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, p. 4 (temperature ranges) and 3.2, p. 9 (output range); design decision
 - **Safety requirement.** If it fails: A shorted, open or unpowered sensor reads as a real temperature.
 - **Code:** `src/mcp9700.ipp`
@@ -295,7 +297,7 @@ Tests:
 
 A reading with a conversion within one ADC step of the declared full scale, or above it, is `Saturated`.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 - **Safety requirement.** If it fails: A clipped ADC hides a higher temperature.
 - **Code:** `src/mcp9700.ipp`
@@ -312,7 +314,7 @@ Tests:
 
 A reading whose conversions differ by more than `max_spread_mv` at VOUT is `Unstable`.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 - **Safety requirement.** If it fails: A floating or disturbed line is averaged into a temperature.
 - **Code:** `src/mcp9700.ipp`
@@ -328,7 +330,7 @@ Tests:
 
 When more than one error applies, the order is `Bus`, `Saturated`, `Unstable`, then `OutputLow` or `OutputHigh`.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -341,7 +343,7 @@ Tests:
 
 Every port failure is returned as `Bus`. A reading stops at the first failed conversion.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 - **Safety requirement.** If it fails: A failed conversion is averaged into a temperature.
 - **Code:** `src/mcp9700.ipp`
@@ -358,8 +360,10 @@ Tests:
 
 A failed call returns the value zero, never a partial or an earlier reading.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
+- **Safety requirement.** If it fails: A caller that ignores the error uses a partial or old value as a temperature.
+- **Code:** `inc/mcp9700_types.hpp`
 
 Tests:
 
@@ -372,7 +376,7 @@ Tests:
 
 A failed reading does not uninitialise the driver. The next reading can succeed.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -385,7 +389,7 @@ Tests:
 `ReadOutputMv()` returns the mean voltage at VOUT, scaled by the divider and rounded half away from zero, after the
 checks of a reading.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -398,7 +402,7 @@ Tests:
 
 `offset_cal_mc` is added to the temperature after the range check.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, 4.1, p. 10 (calibration); design decision (order)
 - **Safety requirement.** If it fails: The correction is lost or applied twice, or it moves the range check.
 - **Code:** `src/mcp9700.ipp`
@@ -413,7 +417,7 @@ Tests:
 
 `ReadRawPortMv()` sends one conversion and returns what the port gave, with no scaling, check or retry.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 
 Tests:
@@ -427,7 +431,7 @@ Tests:
 `GetLastRawPortMv()` returns the last conversion of any call, and 0 before the first one, after a failed one and
 after a stop.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -440,7 +444,7 @@ Tests:
 
 Each named part reads over its whole specified temperature range with its default configuration.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, p. 4 (temperature ranges)
 
 Tests:
@@ -453,7 +457,7 @@ Tests:
 
 `Validate()` accepts every field at its documented limits and returns `InvalidArgument` beyond them.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Configuration page)
 - **Safety requirement.** If it fails: A configuration outside the arithmetic's limits gives a wrong temperature.
 - **Code:** `inc/mcp9700_types.hpp`
@@ -473,7 +477,7 @@ Tests:
 A `Custom` part must declare its transfer function, range and accuracy. A named part accepts none of those fields,
 and the `High` class only where the datasheet has it.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, p. 4 (High range); design decision
 - **Safety requirement.** If it fails: A part is read with another part's coefficients or range.
 - **Code:** `inc/mcp9700_types.hpp`
@@ -492,7 +496,7 @@ Tests:
 
 A constant configuration can be checked at compile time, and an invalid one then does not compile.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -505,7 +509,7 @@ Tests:
 `AccuracyLimitsFor()` returns the datasheet's accuracy band at a temperature, and `InvalidArgument` where the
 datasheet gives none.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, p. 3 (sensor accuracy)
 
 Tests:
@@ -518,7 +522,7 @@ Tests:
 
 `ResolutionMilliC()` returns one ADC step in milli-degrees, rounded up, and 0 for an invalid configuration.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -530,7 +534,7 @@ Tests:
 
 `KconfigDefaults()` returns the values set in menuconfig, and `Config{}` without Kconfig.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -547,7 +551,7 @@ Tests:
 
 A port that lacks a required hook, or has a hook with another signature or without `noexcept`, does not compile.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 
 Tests:
@@ -564,7 +568,7 @@ Tests:
 
 The driver uses no heap, exceptions or RTTI, and its constructor and member functions are `noexcept`.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 
 Tests:
@@ -576,7 +580,7 @@ Tests:
 
 Every log line is non-empty plain text, never a format string.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -586,20 +590,21 @@ Tests:
 
 ### REQ-MCP9700-035
 
-Each chip-specific error is returned by some call, and `Timeout`, `Crc`, `Busy` and `DeviceFault` never are.
+Each chip-specific error is returned by some call, and `Timeout`, `DeviceIdMismatch`, `Crc`, `Busy` and
+`DeviceFault` never are.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 2
 - **Source:** Design decision (Kokeb Labs driver standard)
 
 Tests:
 
-- Every chip-specific Error is returned, and the four base values never are (`tests/test_errors.cpp`)
+- Every chip-specific Error is returned, and the five base values never are (`tests/test_errors.cpp`)
 
 ### REQ-MCP9700-036
 
 The version getters return the version of the build system.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 
 Tests:

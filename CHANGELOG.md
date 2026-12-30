@@ -6,6 +6,11 @@ version bump (a minor bump before 1.0).
 
 ## [Unreleased]
 
+### Breaking
+
+- A start that finds no usable sensor returns the new `Error::NoDevice` (20) instead of `DeviceIdMismatch`: the
+  sensor has no identity register. `DeviceIdMismatch` stays in the enum and is no longer returned.
+
 ### Added
 
 - Requirements traceability (pilot, report only): `docs/requirements.yml` lists 36 proposed requirements, each test names
