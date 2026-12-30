@@ -834,6 +834,8 @@
         
       
         
+      
+        
           
         
       
@@ -1031,25 +1033,98 @@ this page states only what is specific to it.</p>
 <!-- /generated -->
 
 <h2 id="promises">Promises<a class="headerlink" href="#promises" title="Permanent link">&para;</a></h2>
+<p>Each promise is a requirement with the tests that verify it: <a href="../verification/">Verification</a>.</p>
+<!-- requirements: promises -->
+
+<p><strong>Start and stop</strong></p>
 <ul>
-<li>The constructor is <code>noexcept</code>, stores the configuration, does no I/O and cannot fail.</li>
-<li><code>EnsureInitialized()</code> checks the configuration first (<code>InvalidArgument</code> means nothing was sent), brings the ADC
-  up, powers the sensor when the port has <code>GpioSet()</code>, waits <code>power_on_settle_us</code> and takes one validated reading.
-  It is the only start-up call, and after it has succeeded it returns <code>Ok</code> with no I/O.</li>
-<li>Every call that touches the sensor returns <code>Error::NotInitialized</code> before <code>EnsureInitialized()</code> succeeds, and
-  again after <code>Deinitialize()</code> or <code>Sleep()</code>, with no conversion and no pin write. No call starts the sensor as a side
-  effect.</li>
-<li>A reading sends exactly <code>discard_conversions + samples</code> conversions, waits <code>sample_interval_us</code> between them and
-  after none, and never retries.</li>
-<li>A reading is never clamped: a value outside the window is an error, not a limited temperature.</li>
-<li>A failed reading does not uninitialise the driver; a failed start-up leaves it uninitialised, with the sensor
-  switched off again when the port has <code>GpioSet()</code>, and the next <code>EnsureInitialized()</code> starts again.</li>
-<li>Every port failure propagates as <code>Error::Bus</code>. A failed call returns a zero value.</li>
-<li><code>ReadRawPortMv()</code> sends one conversion, and returns what the port gave: no scaling, no check, no retry.</li>
-<li>The sensor is driven INACTIVE (unpowered) by <code>Deinitialize()</code> and <code>Sleep()</code>, and ACTIVE only by
-  <code>EnsureInitialized()</code>.</li>
-<li>Every log line is non-empty plain text, never a format string.</li>
+<li>The constructor is <code>noexcept</code>, stores the configuration, makes no port call and cannot fail.
+  (<a href="../verification/#req-mcp9700-001">REQ-MCP9700-001</a>)</li>
+<li><code>EnsureInitialized()</code> checks the configuration first. An invalid one returns <code>InvalidArgument</code> with no port call.
+  (<a href="../verification/#req-mcp9700-002">REQ-MCP9700-002</a>)</li>
+<li><code>EnsureInitialized()</code> brings the ADC up, powers the sensor when the port has <code>GpioSet()</code>, waits at least
+  <code>power_on_settle_us</code>, then takes one validated reading, in that order.
+  (<a href="../verification/#req-mcp9700-003">REQ-MCP9700-003</a>)</li>
+<li>After a successful start, <code>EnsureInitialized()</code> returns <code>Ok</code> with no port call.
+  (<a href="../verification/#req-mcp9700-004">REQ-MCP9700-004</a>)</li>
+<li>Before a successful start, and after <code>Deinitialize()</code> or <code>Sleep()</code>, every call that needs the sensor returns
+  <code>NotInitialized</code> with no port call. No call starts the sensor as a side effect.
+  (<a href="../verification/#req-mcp9700-005">REQ-MCP9700-005</a>)</li>
+<li>A failed start leaves the driver uninitialised and tries to switch the sensor off once it may have been powered.
+  The next <code>EnsureInitialized()</code> starts again from the beginning.
+  (<a href="../verification/#req-mcp9700-006">REQ-MCP9700-006</a>)</li>
+<li>A start that finds no plausible, stable, unclipped output on the channel returns <code>NoDevice</code>.
+  (<a href="../verification/#req-mcp9700-007">REQ-MCP9700-007</a>)</li>
+<li>With <code>GpioSet()</code>, only <code>EnsureInitialized()</code> drives the supply pin <code>ACTIVE</code>; <code>Deinitialize()</code> and <code>Sleep()</code> drive
+  it <code>INACTIVE</code>. (<a href="../verification/#req-mcp9700-008">REQ-MCP9700-008</a>)</li>
+<li><code>Sleep()</code> on a port without <code>GpioSet()</code> returns <code>Unsupported</code>, and the driver keeps running.
+  (<a href="../verification/#req-mcp9700-009">REQ-MCP9700-009</a>)</li>
+<li>A failed switch-off returns <code>Bus</code> and leaves the driver uninitialised. <code>EnsureInitialized()</code> followed by <code>Sleep()</code>
+  or <code>Deinitialize()</code> retries it. (<a href="../verification/#req-mcp9700-010">REQ-MCP9700-010</a>)</li>
 </ul>
+<p><strong>Reading</strong></p>
+<ul>
+<li>A reading sends exactly <code>discard_conversions + samples</code> conversions, waits <code>sample_interval_us</code> between them and
+  after none, leaves the discarded ones out of the result, and never retries.
+  (<a href="../verification/#req-mcp9700-011">REQ-MCP9700-011</a>)</li>
+<li>The temperature is <code>(VOUT - V0) / TC</code> of the mean conversion, computed in integers and rounded once, half away
+  from zero, to a milli-degree. (<a href="../verification/#req-mcp9700-012">REQ-MCP9700-012</a>)</li>
+<li>V0, TC, the temperature ranges, the supply range and the accuracy bands of the five named parts are the
+  datasheet's values. (<a href="../verification/#req-mcp9700-013">REQ-MCP9700-013</a>)</li>
+<li>A reading is never clamped: below the specified range minus <code>range_margin_mc</code> it is <code>OutputLow</code>, above the range
+  plus the margin it is <code>OutputHigh</code>. (<a href="../verification/#req-mcp9700-014">REQ-MCP9700-014</a>)</li>
+<li>A reading with a conversion within one ADC step of the declared full scale, or above it, is <code>Saturated</code>.
+  (<a href="../verification/#req-mcp9700-015">REQ-MCP9700-015</a>)</li>
+<li>A reading whose conversions differ by more than <code>max_spread_mv</code> at VOUT is <code>Unstable</code>.
+  (<a href="../verification/#req-mcp9700-016">REQ-MCP9700-016</a>)</li>
+<li>When more than one error applies, the order is <code>Bus</code>, <code>Saturated</code>, <code>Unstable</code>, then <code>OutputLow</code> or <code>OutputHigh</code>.
+  (<a href="../verification/#req-mcp9700-017">REQ-MCP9700-017</a>)</li>
+<li>Every port failure is returned as <code>Bus</code>. A reading stops at the first failed conversion.
+  (<a href="../verification/#req-mcp9700-018">REQ-MCP9700-018</a>)</li>
+<li>A failed call returns the value zero, never a partial or an earlier reading.
+  (<a href="../verification/#req-mcp9700-019">REQ-MCP9700-019</a>)</li>
+<li>A failed reading does not uninitialise the driver. The next reading can succeed.
+  (<a href="../verification/#req-mcp9700-020">REQ-MCP9700-020</a>)</li>
+<li><code>ReadOutputMv()</code> returns the mean voltage at VOUT, scaled by the divider and rounded half away from zero, after
+  the checks of a reading. (<a href="../verification/#req-mcp9700-021">REQ-MCP9700-021</a>)</li>
+<li><code>offset_cal_mc</code> is added to the temperature after the range check.
+  (<a href="../verification/#req-mcp9700-022">REQ-MCP9700-022</a>)</li>
+<li><code>ReadRawPortMv()</code> sends one conversion and returns what the port gave, with no scaling, check or retry.
+  (<a href="../verification/#req-mcp9700-023">REQ-MCP9700-023</a>)</li>
+<li><code>GetLastRawPortMv()</code> returns the last conversion of any call, and 0 before the first one, after a failed one and
+  after a stop. (<a href="../verification/#req-mcp9700-024">REQ-MCP9700-024</a>)</li>
+<li>Each named part reads over its whole specified temperature range with its default configuration.
+  (<a href="../verification/#req-mcp9700-025">REQ-MCP9700-025</a>)</li>
+</ul>
+<p><strong>Configuration</strong></p>
+<ul>
+<li><code>Validate()</code> accepts every field at its documented limits and returns <code>InvalidArgument</code> beyond them.
+  (<a href="../verification/#req-mcp9700-026">REQ-MCP9700-026</a>)</li>
+<li>A <code>Custom</code> part must declare its transfer function, range and accuracy. A named part accepts none of those fields,
+  and the <code>High</code> class only where the datasheet has it. (<a href="../verification/#req-mcp9700-027">REQ-MCP9700-027</a>)</li>
+<li>A constant configuration can be checked at compile time, and an invalid one then does not compile.
+  (<a href="../verification/#req-mcp9700-028">REQ-MCP9700-028</a>)</li>
+<li><code>AccuracyLimitsFor()</code> returns the datasheet's accuracy band at a temperature, and <code>InvalidArgument</code> where the
+  datasheet gives none. (<a href="../verification/#req-mcp9700-029">REQ-MCP9700-029</a>)</li>
+<li><code>ResolutionMilliC()</code> returns one ADC step in milli-degrees, rounded up, and 0 for an invalid configuration.
+  (<a href="../verification/#req-mcp9700-030">REQ-MCP9700-030</a>)</li>
+<li><code>KconfigDefaults()</code> returns the values set in menuconfig, and <code>Config{}</code> without Kconfig.
+  (<a href="../verification/#req-mcp9700-031">REQ-MCP9700-031</a>)</li>
+</ul>
+<p><strong>Port and build</strong></p>
+<ul>
+<li>A port that lacks a required hook, or has a hook with another signature or without <code>noexcept</code>, does not compile.
+  (<a href="../verification/#req-mcp9700-032">REQ-MCP9700-032</a>)</li>
+<li>The driver uses no heap, exceptions or RTTI, and its constructor and member functions are <code>noexcept</code>.
+  (<a href="../verification/#req-mcp9700-033">REQ-MCP9700-033</a>)</li>
+<li>Every log line is non-empty plain text, never a format string.
+  (<a href="../verification/#req-mcp9700-034">REQ-MCP9700-034</a>)</li>
+<li>Each chip-specific error is returned by some call, and <code>Timeout</code>, <code>DeviceIdMismatch</code>, <code>Crc</code>, <code>Busy</code> and
+  <code>DeviceFault</code> never are. (<a href="../verification/#req-mcp9700-035">REQ-MCP9700-035</a>)</li>
+<li>The version getters return the version of the build system. (<a href="../verification/#req-mcp9700-036">REQ-MCP9700-036</a>)</li>
+</ul>
+<!-- /requirements -->
+
 <h2 id="depends-on">Depends on<a class="headerlink" href="#depends-on" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1117,7 +1192,7 @@ this page states only what is specific to it.</p>
 <tr>
 <td><code>DeviceIdMismatch</code></td>
 <td>5</td>
-<td>Start-up found no plausible, stable, unclipped output on the channel</td>
+<td>Not returned: the sensor has no identity register</td>
 </tr>
 <tr>
 <td><code>Crc</code></td>
@@ -1159,12 +1234,17 @@ this page states only what is specific to it.</p>
 <td>19</td>
 <td>The conversions of one reading differ by more than <code>max_spread_mv</code></td>
 </tr>
+<tr>
+<td><code>NoDevice</code></td>
+<td>20</td>
+<td>Start-up found no plausible, stable, unclipped output on the channel</td>
+</tr>
 </tbody>
 </table>
 <p>The base set keeps its values 0 to 9; the four chip-specific values start at 16, and each is returned by a call the
 tests make. <code>Timeout</code>, <code>Crc</code>, <code>Busy</code> and <code>DeviceFault</code> stay in the enumeration so a port can share one error type
 across drivers, and a test asserts that this driver never returns them. During <code>EnsureInitialized()</code>, <code>OutputLow</code>,
-<code>OutputHigh</code>, <code>Saturated</code> and <code>Unstable</code> are reported as <code>DeviceIdMismatch</code> with the reason logged; after it, a
+<code>OutputHigh</code>, <code>Saturated</code> and <code>Unstable</code> are reported as <code>NoDevice</code> with the reason logged; after it, a
 reading reports them as they are.</p>
 <p>When more than one applies, the order is <code>Bus</code>, <code>Saturated</code>, <code>Unstable</code>, then <code>OutputLow</code> or <code>OutputHigh</code>.</p>
 <h2 id="memory">Memory<a class="headerlink" href="#memory" title="Permanent link">&para;</a></h2>
