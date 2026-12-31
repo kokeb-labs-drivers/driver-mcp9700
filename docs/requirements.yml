@@ -97,7 +97,7 @@ requirements:
     safety: true
     failure: The sensor is powered, or left powered, without the application asking.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-009
     version: 1
     topic: Start and stop
@@ -125,7 +125,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-043
     version: 1
     topic: Start and stop
@@ -135,7 +135,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
 
   # --- Reading ---
   - id: REQ-MCP9700-011
@@ -147,7 +147,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-012
     version: 1
     topic: Reading
@@ -219,7 +219,7 @@ requirements:
     safety: true
     failure: A failed conversion is averaged into a temperature.
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-019
     version: 1
     topic: Reading
@@ -291,7 +291,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
 
   # --- Configuration ---
   - id: REQ-MCP9700-026
@@ -358,7 +358,7 @@ requirements:
     source: "DS20001942 L, Equation 4-1, p. 10; design decision (limits)"
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-039
     version: 1
     topic: Configuration
@@ -368,7 +368,7 @@ requirements:
     source: Design decision (Configuration page)
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
   - id: REQ-MCP9700-042
     version: 1
     topic: Configuration
@@ -378,7 +378,7 @@ requirements:
     source: Design decision
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
 
   # --- Port and build ---
   - id: REQ-MCP9700-032
@@ -431,4 +431,4 @@ requirements:
     source: Design decision (Kokeb Labs driver standard)
     safety: false
     verify: [test]
-    status: proposed
+    status: approved
