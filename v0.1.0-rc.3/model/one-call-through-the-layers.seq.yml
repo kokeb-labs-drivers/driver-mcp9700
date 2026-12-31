@@ -1,0 +1,30 @@
+---
+# Model of the figure 'one-call-through-the-layers'. Edit this file; `kokeb-docs figures` draws it. Never edit the SVGs.
+# Drawn from src/mcp9700.ipp: ReadMeasurement(), readValidated(), collect() and readOnce().
+kind: seq
+id: one-call-through-the-layers
+title: "One reading through the layers"
+alt: >-
+  One call through the layers: your code calls ReadMeasurement(), the core asks your port for a series of ADC
+  conversions, checks and converts them, and returns the temperature to your code.
+reads: >-
+  Participants, left to right: Your code, MCP9700<Port> and Your port. The steps run from top to bottom. Your code
+  sends ReadMeasurement() to MCP9700<Port>. MCP9700<Port> sends ReadVoltageMv(channel, mv) to Your port. Your port
+  returns true, the millivolts to MCP9700<Port>. A note over MCP9700<Port> and Your port says: repeated: dummy
+  conversions, then samples. MCP9700<Port> sends average, check, convert to itself. A note over MCP9700<Port> and Your
+  port says: clipped, unstable or out of window: an error. MCP9700<Port> returns Result<Measurement>{Ok} to Your code.
+print: landscape
+sources:
+  - src/mcp9700.ipp
+participants:
+  - {id: app, label: "Your code", tone: magenta}
+  - {id: core, label: "MCP9700<Port>", tone: green}
+  - {id: port, label: "Your port", tone: teal}
+steps:
+  - {from: app, to: core, label: "ReadMeasurement()"}
+  - {from: core, to: port, label: "ReadVoltageMv(channel, mv)"}
+  - {from: port, to: core, label: "true, the millivolts", return: true}
+  - {note: "repeated: dummy conversions, then samples", over: [core, port]}
+  - {from: core, to: core, label: "average, check, convert"}
+  - {note: "clipped, unstable or out of window: an error", over: [core, port]}
+  - {from: core, to: app, label: "Result<Measurement>{Ok}", return: true}

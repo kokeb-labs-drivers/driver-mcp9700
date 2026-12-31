@@ -1,0 +1,434 @@
+---
+# What this driver promises, one testable statement per entry. Written by hand; everything else is generated from it:
+# docs/verification.md and the promises of docs/contract.md (ci-tools tools/traceability, docs/testing.md).
+#
+# - Tests carry the ids: // Verifies: REQ-MCP9700-014 above a TEST_CASE; safety requirements also need
+#   // Implements: REQ-MCP9700-014 in inc/ or src/.
+# - When the meaning of an entry changes, raise its version. Every tag must then name it (REQ-MCP9700-014@2), so each
+#   test is looked at again. An id is never reused: a dropped entry stays, with status superseded.
+# - status: only the owner sets approved, together with approval.by and approval.date.
+# - safety: true when a failure can hand the caller a wrong temperature that looks right, or act on the sensor
+#   unasked.
+#
+# Datasheet: Microchip DS20001942 revision L.
+schema: kokeb.requirements/1
+component: MCP9700
+approval:
+  by: Nebiyu Tadesse
+  date: 2026-12-30
+
+requirements:
+  # --- Start and stop ---
+  - id: REQ-MCP9700-001
+    version: 1
+    topic: Start and stop
+    text: The constructor is `noexcept`, stores the configuration, makes no port call and cannot fail.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-002
+    version: 1
+    topic: Start and stop
+    text: >-
+      `EnsureInitialized()` checks the configuration first. An invalid one returns `InvalidArgument` with no port call.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: true
+    failure: The sensor is read with a wrong scale or range, and the temperature looks plausible.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-003
+    version: 1
+    topic: Start and stop
+    text: >-
+      `EnsureInitialized()` brings the ADC up, powers the sensor when the port has `GpioSet()`, waits at least
+      `power_on_settle_us`, then takes one validated reading, in that order.
+    source: "DS20001942 L, p. 4 (t_ON, 800 us typical, no maximum); design decision"
+    safety: true
+    failure: A reading taken before the output has settled is used as a temperature.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-004
+    version: 1
+    topic: Start and stop
+    text: After a successful start, `EnsureInitialized()` returns `Ok` with no port call.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-005
+    version: 1
+    topic: Start and stop
+    text: >-
+      Before a successful start, and after `Deinitialize()` or `Sleep()`, every call that needs the sensor returns
+      `NotInitialized` with no port call. No call starts the sensor as a side effect.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: true
+    failure: A stopped or unpowered sensor is read, or is powered unasked.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-006
+    version: 1
+    topic: Start and stop
+    text: >-
+      A failed start leaves the driver uninitialised and tries to switch the sensor off once it may have been powered.
+      The next `EnsureInitialized()` starts again from the beginning.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-007
+    version: 2
+    topic: Start and stop
+    text: >-
+      A start that finds no plausible, stable, unclipped output on the channel returns `NoDevice`.
+    source: "DS20001942 L, 3.2, p. 9 (output range); the part has no identity register, so this is a design decision"
+    safety: true
+    failure: A missing, unpowered or wrongly wired sensor is accepted.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-008
+    version: 2
+    topic: Start and stop
+    text: >-
+      With `GpioSet()`, only `EnsureInitialized()` drives the supply pin `ACTIVE`. On a started driver,
+      `Deinitialize()` and `Sleep()` drive it `INACTIVE`.
+    source: "DS20001942 L, 4.2, p. 11 (shutdown from an I/O pin)"
+    safety: true
+    failure: The sensor is powered, or left powered, without the application asking.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-009
+    version: 1
+    topic: Start and stop
+    text: "`Sleep()` on a port without `GpioSet()` returns `Unsupported`, and the driver keeps running."
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-010
+    version: 1
+    topic: Start and stop
+    text: >-
+      A failed switch-off returns `Bus` and leaves the driver uninitialised. `EnsureInitialized()` followed by `Sleep()`
+      or `Deinitialize()` retries it.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-040
+    version: 1
+    topic: Start and stop
+    text: >-
+      A start with a `Custom` part logs one warning that the coefficients are the caller's responsibility; a named part
+      logs none.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-043
+    version: 1
+    topic: Start and stop
+    text: >-
+      A start that returns `NoDevice` logs one error line that names the failed check: too low, too high, at the full
+      scale, or unstable.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+
+  # --- Reading ---
+  - id: REQ-MCP9700-011
+    version: 2
+    topic: Reading
+    text: >-
+      A reading in which no conversion fails makes exactly `discard_conversions + samples` conversions, with a wait of
+      `sample_interval_us` between two of them. The discarded ones decide nothing. No failed conversion is retried.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-012
+    version: 1
+    topic: Reading
+    text: >-
+      The temperature is `(VOUT - V0) / TC` of the mean conversion, computed in integers and rounded once, half away
+      from zero, to a milli-degree.
+    source: "DS20001942 L, Equation 4-1, p. 10"
+    safety: true
+    failure: The temperature is wrong and looks right.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-013
+    version: 1
+    topic: Reading
+    text: >-
+      V0, TC, the temperature ranges, the supply range and the accuracy bands of the five named parts are the
+      datasheet's values.
+    source: "DS20001942 L, pp. 3-4"
+    safety: true
+    failure: Every temperature of that part is wrong and looks right.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-014
+    version: 1
+    topic: Reading
+    text: >-
+      A reading is never clamped: below the specified range minus `range_margin_mc` it is `OutputLow`, above the range
+      plus the margin it is `OutputHigh`.
+    source: "DS20001942 L, p. 4 (temperature ranges) and 3.2, p. 9 (output range); design decision"
+    safety: true
+    failure: A shorted, open or unpowered sensor reads as a real temperature.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-015
+    version: 1
+    topic: Reading
+    text: A reading with a conversion within one ADC step of the declared full scale, or above it, is `Saturated`.
+    source: Design decision
+    safety: true
+    failure: A clipped ADC hides a higher temperature.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-016
+    version: 1
+    topic: Reading
+    text: A reading whose conversions differ by more than `max_spread_mv` at VOUT is `Unstable`.
+    source: Design decision
+    safety: true
+    failure: A floating or disturbed line is averaged into a temperature.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-017
+    version: 1
+    topic: Reading
+    text: >-
+      When more than one error applies, the order is `Bus`, `Saturated`, `Unstable`, then `OutputLow` or
+      `OutputHigh`.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-018
+    version: 2
+    topic: Reading
+    text: >-
+      A failed ADC bring-up, conversion or supply write is returned as `Bus`, and a reading stops at the first failed
+      conversion. One exception: when the switch-off after a failed start fails too, the start's own error is returned.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: true
+    failure: A failed conversion is averaged into a temperature.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-019
+    version: 1
+    topic: Reading
+    text: A failed call returns the value zero, never a partial or an earlier reading.
+    source: Design decision
+    safety: true
+    failure: A caller that ignores the error uses a partial or old value as a temperature.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-020
+    version: 1
+    topic: Reading
+    text: A failed reading does not uninitialise the driver. The next reading can succeed.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-021
+    version: 1
+    topic: Reading
+    text: >-
+      `ReadOutputMv()` returns the mean voltage at VOUT, scaled by the divider and rounded half away from zero, after
+      the checks of a reading.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-022
+    version: 1
+    topic: Reading
+    text: "`offset_cal_mc` is added to the temperature after the range check."
+    source: "DS20001942 L, 4.1, p. 10 (calibration); design decision (order)"
+    safety: true
+    failure: The correction is lost or applied twice, or it moves the range check.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-023
+    version: 1
+    topic: Reading
+    text: "`ReadRawPortMv()` sends one conversion and returns what the port gave, with no scaling, check or retry."
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-024
+    version: 1
+    topic: Reading
+    text: >-
+      `GetLastRawPortMv()` returns the last conversion of any call, and 0 before the first one, after a failed one and
+      after a stop.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-025
+    version: 1
+    topic: Reading
+    text: Each named part reads over its whole specified temperature range with its default configuration.
+    source: "DS20001942 L, p. 4 (temperature ranges)"
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-041
+    version: 1
+    topic: Reading
+    text: >-
+      `ReadMeasurement()` returns the temperature, the mean voltage and the spread (largest minus smallest, at VOUT) of
+      the same conversions.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+
+  # --- Configuration ---
+  - id: REQ-MCP9700-026
+    version: 1
+    topic: Configuration
+    text: "`Validate()` accepts every field at its documented limits and returns `InvalidArgument` beyond them."
+    source: Design decision (Configuration page)
+    safety: true
+    failure: A configuration outside the arithmetic's limits gives a wrong temperature.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-027
+    version: 1
+    topic: Configuration
+    text: >-
+      A `Custom` part must declare its transfer function, range and accuracy. A named part accepts none of those fields,
+      and the `High` class only where the datasheet has it.
+    source: "DS20001942 L, p. 4 (High range); design decision"
+    safety: true
+    failure: A part is read with another part's coefficients or range.
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-028
+    version: 1
+    topic: Configuration
+    text: A constant configuration can be checked at compile time, and an invalid one then does not compile.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-029
+    version: 1
+    topic: Configuration
+    text: >-
+      `AccuracyLimitsFor()` returns the datasheet's accuracy band at a temperature, and `InvalidArgument` where the
+      datasheet gives none.
+    source: "DS20001942 L, p. 3 (sensor accuracy)"
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-030
+    version: 1
+    topic: Configuration
+    text: "`ResolutionMilliC()` returns one ADC step in milli-degrees, rounded up, and 0 for an invalid configuration."
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-031
+    version: 1
+    topic: Configuration
+    text: "`KconfigDefaults()` returns the values set in menuconfig, and `Config{}` without Kconfig."
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-037
+    version: 1
+    topic: Configuration
+    text: >-
+      The pure conversions apply no range check. `OutputMvToMilliC()` solves Equation 4-1 for the temperature and takes
+      a voltage above 65535 mV as 65535 mV. `MilliCToOutputMv()` is its inverse to the nearest millivolt, 0 where the
+      output would be negative. `ToCelsius()` divides by 1000.
+    source: "DS20001942 L, Equation 4-1, p. 10; design decision (limits)"
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-039
+    version: 1
+    topic: Configuration
+    text: >-
+      `Config{}` holds the defaults of the Configuration page, and each preset is `Config{}` with only its documented
+      fields changed. All of them pass `Validate()`.
+    source: Design decision (Configuration page)
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-042
+    version: 1
+    topic: Configuration
+    text: >-
+      `GetSpec()` returns the table row of a named part, the declaration of a `Custom` one, and `InvalidArgument` for an
+      invalid configuration.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+
+  # --- Port and build ---
+  - id: REQ-MCP9700-032
+    version: 1
+    topic: Port and build
+    text: >-
+      A port that lacks a required hook, or has a hook with another signature or without `noexcept`, does not compile.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-033
+    version: 1
+    topic: Port and build
+    text: >-
+      The driver uses no heap, exceptions or RTTI, and its constructor and member functions are `noexcept`.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-034
+    version: 1
+    topic: Port and build
+    text: Every log line is non-empty plain text, never a format string.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-035
+    version: 2
+    topic: Port and build
+    text: Each chip-specific error is returned by some call, and `Timeout`, `DeviceIdMismatch`, `Crc`, `Busy` and `DeviceFault` never are.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-036
+    version: 1
+    topic: Port and build
+    text: The version getters return the version of the build system.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: approved
+  - id: REQ-MCP9700-038
+    version: 1
+    topic: Port and build
+    text: >-
+      `ToString()` returns each error's own name, and "Unknown" for a value that is no error.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: approved
