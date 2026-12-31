@@ -10,7 +10,7 @@ This page is generated from `docs/requirements.yml` and the tags in the tests; d
 | Count | |
 | --- | --- |
 | Requirements | 43 |
-| Approved by a person | 33 of 43 |
+| Approved by a person | 43 of 43 |
 | Safety requirements | 15 |
 | With at least one linked test | 43 |
 | Verified on hardware | 0 of 43 (not run) |
@@ -183,7 +183,7 @@ Tests:
 With `GpioSet()`, only `EnsureInitialized()` drives the supply pin `ACTIVE`. On a started driver, `Deinitialize()`
 and `Sleep()` drive it `INACTIVE`.
 
-- **Status:** proposed, version 2
+- **Status:** approved, version 2
 - **Source:** DS20001942 L, 4.2, p. 11 (shutdown from an I/O pin)
 - **Safety requirement.** If it fails: The sensor is powered, or left powered, without the application asking.
 - **Code:** `src/mcp9700.ipp`
@@ -225,7 +225,7 @@ Tests:
 A start with a `Custom` part logs one warning that the coefficients are the caller's responsibility; a named part
 logs none.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -237,7 +237,7 @@ Tests:
 A start that returns `NoDevice` logs one error line that names the failed check: too low, too high, at the full
 scale, or unstable.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -251,7 +251,7 @@ Tests:
 A reading in which no conversion fails makes exactly `discard_conversions + samples` conversions, with a wait of
 `sample_interval_us` between two of them. The discarded ones decide nothing. No failed conversion is retried.
 
-- **Status:** proposed, version 2
+- **Status:** approved, version 2
 - **Source:** Design decision
 
 Tests:
@@ -380,7 +380,7 @@ Tests:
 A failed ADC bring-up, conversion or supply write is returned as `Bus`, and a reading stops at the first failed
 conversion. One exception: when the switch-off after a failed start fails too, the start's own error is returned.
 
-- **Status:** proposed, version 2
+- **Status:** approved, version 2
 - **Source:** Design decision (Kokeb Labs driver standard)
 - **Safety requirement.** If it fails: A failed conversion is averaged into a temperature.
 - **Code:** `src/mcp9700.ipp`
@@ -495,7 +495,7 @@ Tests:
 `ReadMeasurement()` returns the temperature, the mean voltage and the spread (largest minus smallest, at VOUT) of
 the same conversions.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -602,7 +602,7 @@ The pure conversions apply no range check. `OutputMvToMilliC()` solves Equation 
 voltage above 65535 mV as 65535 mV. `MilliCToOutputMv()` is its inverse to the nearest millivolt, 0 where the output
 would be negative. `ToCelsius()` divides by 1000.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** DS20001942 L, Equation 4-1, p. 10; design decision (limits)
 
 Tests:
@@ -617,7 +617,7 @@ Tests:
 `Config{}` holds the defaults of the Configuration page, and each preset is `Config{}` with only its documented
 fields changed. All of them pass `Validate()`.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Configuration page)
 
 Tests:
@@ -629,7 +629,7 @@ Tests:
 `GetSpec()` returns the table row of a named part, the declaration of a `Custom` one, and `InvalidArgument` for an
 invalid configuration.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision
 
 Tests:
@@ -710,7 +710,7 @@ Tests:
 
 `ToString()` returns each error's own name, and "Unknown" for a value that is no error.
 
-- **Status:** proposed, version 1
+- **Status:** approved, version 1
 - **Source:** Design decision (Kokeb Labs driver standard)
 
 Tests:
