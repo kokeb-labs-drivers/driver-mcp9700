@@ -772,6 +772,8 @@
       
         
       
+        
+      
     
     
     
@@ -1055,17 +1057,21 @@ this page states only what is specific to it.</p>
   (<a href="../verification/#req-mcp9700-006">REQ-MCP9700-006</a>)</li>
 <li>A start that finds no plausible, stable, unclipped output on the channel returns <code>NoDevice</code>.
   (<a href="../verification/#req-mcp9700-007">REQ-MCP9700-007</a>)</li>
-<li>With <code>GpioSet()</code>, only <code>EnsureInitialized()</code> drives the supply pin <code>ACTIVE</code>; <code>Deinitialize()</code> and <code>Sleep()</code> drive
-  it <code>INACTIVE</code>. (<a href="../verification/#req-mcp9700-008">REQ-MCP9700-008</a>)</li>
+<li>With <code>GpioSet()</code>, only <code>EnsureInitialized()</code> drives the supply pin <code>ACTIVE</code>. On a started driver, <code>Deinitialize()</code>
+  and <code>Sleep()</code> drive it <code>INACTIVE</code>. (<a href="../verification/#req-mcp9700-008">REQ-MCP9700-008</a>)</li>
 <li><code>Sleep()</code> on a port without <code>GpioSet()</code> returns <code>Unsupported</code>, and the driver keeps running.
   (<a href="../verification/#req-mcp9700-009">REQ-MCP9700-009</a>)</li>
 <li>A failed switch-off returns <code>Bus</code> and leaves the driver uninitialised. <code>EnsureInitialized()</code> followed by <code>Sleep()</code>
   or <code>Deinitialize()</code> retries it. (<a href="../verification/#req-mcp9700-010">REQ-MCP9700-010</a>)</li>
+<li>A start with a <code>Custom</code> part logs one warning that the coefficients are the caller's responsibility; a named part
+  logs none. (<a href="../verification/#req-mcp9700-040">REQ-MCP9700-040</a>)</li>
+<li>A start that returns <code>NoDevice</code> logs one error line that names the failed check: too low, too high, at the full
+  scale, or unstable. (<a href="../verification/#req-mcp9700-043">REQ-MCP9700-043</a>)</li>
 </ul>
 <p><strong>Reading</strong></p>
 <ul>
-<li>A reading sends exactly <code>discard_conversions + samples</code> conversions, waits <code>sample_interval_us</code> between them and
-  after none, leaves the discarded ones out of the result, and never retries.
+<li>A reading in which no conversion fails makes exactly <code>discard_conversions + samples</code> conversions, with a wait of
+  <code>sample_interval_us</code> between two of them. The discarded ones decide nothing. No failed conversion is retried.
   (<a href="../verification/#req-mcp9700-011">REQ-MCP9700-011</a>)</li>
 <li>The temperature is <code>(VOUT - V0) / TC</code> of the mean conversion, computed in integers and rounded once, half away
   from zero, to a milli-degree. (<a href="../verification/#req-mcp9700-012">REQ-MCP9700-012</a>)</li>
@@ -1079,7 +1085,8 @@ this page states only what is specific to it.</p>
   (<a href="../verification/#req-mcp9700-016">REQ-MCP9700-016</a>)</li>
 <li>When more than one error applies, the order is <code>Bus</code>, <code>Saturated</code>, <code>Unstable</code>, then <code>OutputLow</code> or <code>OutputHigh</code>.
   (<a href="../verification/#req-mcp9700-017">REQ-MCP9700-017</a>)</li>
-<li>Every port failure is returned as <code>Bus</code>. A reading stops at the first failed conversion.
+<li>A failed ADC bring-up, conversion or supply write is returned as <code>Bus</code>, and a reading stops at the first failed
+  conversion. One exception: when the switch-off after a failed start fails too, the start's own error is returned.
   (<a href="../verification/#req-mcp9700-018">REQ-MCP9700-018</a>)</li>
 <li>A failed call returns the value zero, never a partial or an earlier reading.
   (<a href="../verification/#req-mcp9700-019">REQ-MCP9700-019</a>)</li>
@@ -1095,6 +1102,8 @@ this page states only what is specific to it.</p>
   after a stop. (<a href="../verification/#req-mcp9700-024">REQ-MCP9700-024</a>)</li>
 <li>Each named part reads over its whole specified temperature range with its default configuration.
   (<a href="../verification/#req-mcp9700-025">REQ-MCP9700-025</a>)</li>
+<li><code>ReadMeasurement()</code> returns the temperature, the mean voltage and the spread (largest minus smallest, at VOUT) of
+  the same conversions. (<a href="../verification/#req-mcp9700-041">REQ-MCP9700-041</a>)</li>
 </ul>
 <p><strong>Configuration</strong></p>
 <ul>
@@ -1110,6 +1119,13 @@ this page states only what is specific to it.</p>
   (<a href="../verification/#req-mcp9700-030">REQ-MCP9700-030</a>)</li>
 <li><code>KconfigDefaults()</code> returns the values set in menuconfig, and <code>Config{}</code> without Kconfig.
   (<a href="../verification/#req-mcp9700-031">REQ-MCP9700-031</a>)</li>
+<li>The pure conversions apply no range check. <code>OutputMvToMilliC()</code> solves Equation 4-1 for the temperature and takes
+  a voltage above 65535 mV as 65535 mV. <code>MilliCToOutputMv()</code> is its inverse to the nearest millivolt, 0 where the
+  output would be negative. <code>ToCelsius()</code> divides by 1000. (<a href="../verification/#req-mcp9700-037">REQ-MCP9700-037</a>)</li>
+<li><code>Config{}</code> holds the defaults of the Configuration page, and each preset is <code>Config{}</code> with only its documented
+  fields changed. All of them pass <code>Validate()</code>. (<a href="../verification/#req-mcp9700-039">REQ-MCP9700-039</a>)</li>
+<li><code>GetSpec()</code> returns the table row of a named part, the declaration of a <code>Custom</code> one, and <code>InvalidArgument</code> for an
+  invalid configuration. (<a href="../verification/#req-mcp9700-042">REQ-MCP9700-042</a>)</li>
 </ul>
 <p><strong>Port and build</strong></p>
 <ul>
@@ -1122,6 +1138,8 @@ this page states only what is specific to it.</p>
 <li>Each chip-specific error is returned by some call, and <code>Timeout</code>, <code>DeviceIdMismatch</code>, <code>Crc</code>, <code>Busy</code> and
   <code>DeviceFault</code> never are. (<a href="../verification/#req-mcp9700-035">REQ-MCP9700-035</a>)</li>
 <li>The version getters return the version of the build system. (<a href="../verification/#req-mcp9700-036">REQ-MCP9700-036</a>)</li>
+<li><code>ToString()</code> returns each error's own name, and "Unknown" for a value that is no error.
+  (<a href="../verification/#req-mcp9700-038">REQ-MCP9700-038</a>)</li>
 </ul>
 <!-- /requirements -->
 

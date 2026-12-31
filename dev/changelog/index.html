@@ -579,6 +579,8 @@
       
         
       
+        
+      
     
     
     
@@ -924,6 +926,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#changed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1044,6 +1057,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#changed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1095,7 +1119,12 @@ affected API.</p>
 </ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Requirements traceability (pilot, report only): <code>docs/requirements.yml</code> lists 36 proposed requirements, each test names
+<li>A bench test for a real sensor (<code>mcp9700_bench_test</code> for the ESP32-C6, <code>docs/bench-rig.md</code>): guided steps
+  and one PASS, FAIL or SKIP line per requirement. It is tested on the host against the sensor model and not yet run on
+  hardware.</li>
+<li>Requirements 037 to 043 for behaviour that had none: the conversion helpers, the error names, the defaults and
+  presets, the <code>Custom</code> warning, the fields of a measurement, <code>GetSpec()</code> and the reason a start failed.</li>
+<li>Requirements traceability (pilot, report only): <code>docs/requirements.yml</code> lists 43 requirements, each test names
   the ones it verifies, and <code>docs/verification.md</code> and the promises of the contract page are generated from both. The
   <code>Traceability</code> job reads the results from the host tests of the same run. A release carries the CI reports as zips.</li>
 <li>Host tests for promises that had none: the exact order of the port calls, no port call from a stopped driver, a zero
@@ -1112,6 +1141,15 @@ affected API.</p>
   tests, host and ESP32 examples, and the documentation with its figures.</li>
 <li>Declares its hardware level in <code>driver.yml</code> (<code>hardware.level: H0</code>, host model only) and in the README badge; nothing
   in this driver is verified on a chip.</li>
+</ul>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A <code>GpioSet()</code>, <code>DelayUs()</code> or <code>Log()</code> hook with the wrong parameters is a compile error. It was taken for a missing
+  hook, so a sensor behind such a <code>GpioSet()</code> was never powered.</li>
+<li>The ESP32 port uses the ADC calibration of the channel it reads. It used that of channel 0 for every channel.</li>
+<li>The ESP32 example sets a 4 °C margin, so that a grounded pin is refused in spite of the ADC's ±40 mV error.</li>
+<li>Requirements 008, 011 and 018 say what the driver does in the cases they left out: a stop of a stopped driver, a
+  reading that fails part-way, and a switch-off that fails after a failed start.</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
