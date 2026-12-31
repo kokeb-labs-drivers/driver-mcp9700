@@ -210,7 +210,7 @@ TEST_CASE("Each named part reads over its whole range with its default configura
         const auto lim = mcp9700::AccuracyLimitsFor(spec.value, c.range, mc);
         REQUIRE(lim.ok());
         port.state.temperature_mc = mc;
-        for (const int32_t offset : {lim.value.min_mc, 0, lim.value.max_mc}) {
+        for (const int32_t offset : {lim.value.min_mc, int32_t{0}, lim.value.max_mc}) {
           port.state.accuracy_offset_mc = offset;
           const auto m = sensor.ReadMeasurement();
           REQUIRE(m.ok());

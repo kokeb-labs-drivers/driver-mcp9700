@@ -76,7 +76,7 @@ public:
   void DelayUs(uint32_t us) {
     chip.Advance(us);
   }
-  int64_t NowUs() const {
+  [[nodiscard]] int64_t NowUs() const {
     return chip.time_us;
   }
   std::size_t FreeHeap() {

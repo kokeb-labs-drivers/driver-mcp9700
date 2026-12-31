@@ -59,7 +59,7 @@ tests run against a model written from the datasheet, so a pass says nothing abo
 | [REQ-MCP9700-037](#req-mcp9700-037) | 4 | not run |
 | [REQ-MCP9700-039](#req-mcp9700-039) | 1 | not run |
 | [REQ-MCP9700-042](#req-mcp9700-042) | 1 | not run |
-| [REQ-MCP9700-032](#req-mcp9700-032) | 9 | not run |
+| [REQ-MCP9700-032](#req-mcp9700-032) | 10 | not run |
 | [REQ-MCP9700-033](#req-mcp9700-033) | 2 | not run |
 | [REQ-MCP9700-034](#req-mcp9700-034) | 2 | not run |
 | [REQ-MCP9700-035](#req-mcp9700-035) | 1 | not run |
@@ -649,6 +649,7 @@ Tests:
 
 - compile\_fail\_adc\_returns\_void (`tests/compile_fail/adc_returns_void.cpp`)
 - compile\_fail\_delay\_us\_narrowed (`tests/compile_fail/delay_us_narrowed.cpp`)
+- compile\_fail\_delay\_us\_wrong\_parameters (`tests/compile_fail/delay_us_wrong_parameters.cpp`)
 - compile\_fail\_gpio\_set\_returns\_void (`tests/compile_fail/gpio_set_returns_void.cpp`)
 - compile\_fail\_gpio\_set\_wrong\_parameters (`tests/compile_fail/gpio_set_wrong_parameters.cpp`)
 - compile\_fail\_hook\_narrowed\_parameter (`tests/compile_fail/hook_narrowed_parameter.cpp`)
