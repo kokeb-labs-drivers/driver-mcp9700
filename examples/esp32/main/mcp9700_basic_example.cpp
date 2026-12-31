@@ -38,8 +38,8 @@ extern "C" void app_main(void) {
   config.adc_full_scale_mv = Esp32Mcp9700Port::kAdcFullScaleMv;
   config.adc_resolution_bits = 12;
   // The ESP32-C6 ADC is good to +-40 mV at 12 dB (its datasheet, Table 5-6), and the default margin
-  // accepts an MCP9700 output down to 20 mV: a grounded pin could pass as -46 C. 4 C puts that floor
-  // at 60 mV.
+  // accepts an MCP9700 output down to 20 mV: a grounded pin could pass as -46 C. 4 C puts that
+  // floor at 60 mV.
   config.range_margin_mc = 4000;
   static mcp9700::MCP9700<Esp32Mcp9700Port> sensor(port, config); // no I/O
 

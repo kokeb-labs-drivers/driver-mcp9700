@@ -85,7 +85,8 @@ limits to know:
 
 ## Hardware
 
-Not verified on hardware, and each item needs a bench:
+Not verified on hardware, and each item needs a bench. [Bench rig](bench-rig.md) is a ready test for most of them; it
+has not been run yet.
 
 | Item | Bench step |
 | --- | --- |

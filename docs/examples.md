@@ -31,6 +31,7 @@ the supply and one that also drives a power pin. The project points
 | App | What it shows | Source | CI |
 | --- | --- | --- | --- |
 | `mcp9700_basic_example` :material-star:{ title="featured" } | Initialise the sensor from menuconfig values and log the temperature twice a second | [`mcp9700_basic_example.cpp`](../examples/esp32/main/mcp9700_basic_example.cpp) | yes |
+| `mcp9700_bench_test` | The bench test of docs/bench-rig.md: one PASS, FAIL or SKIP line per requirement | [`mcp9700_bench_test.cpp`](../examples/esp32/main/mcp9700_bench_test.cpp) | yes |
 
 Build and flash one (from `examples/esp32`, ESP-IDF environment loaded):
 
@@ -60,5 +61,6 @@ from) and build each app as its own firmware image.
 | --- | --- |
 | See the lifecycle and every `Result` checked | `mcp9700_basic_example.cpp` |
 | Declare the port's full scale and resolution | `esp32_mcp9700_port.hpp` and `mcp9700_basic_example.cpp` |
+| Test a real sensor, requirement by requirement | [Bench rig](bench-rig.md), `mcp9700_bench_test.cpp` and `bench_test.hpp` |
 | Write an ESP-IDF port | `esp32_mcp9700_port.hpp` |
 | Use menuconfig values | `mcp9700_kconfig.hpp` and [`_config/Kconfig`](../_config/Kconfig) |

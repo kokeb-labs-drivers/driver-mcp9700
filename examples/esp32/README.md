@@ -64,6 +64,7 @@ log line before it gives the reason): check VDD, the ADC channel and the wiring 
 | File | What it is |
 | --- | --- |
 | [`main/mcp9700_basic_example.cpp`](main/mcp9700_basic_example.cpp) | The example app |
+| [`main/mcp9700_bench_test.cpp`](main/mcp9700_bench_test.cpp), [`main/bench_test.hpp`](main/bench_test.hpp) | The bench test, one result line per requirement: [Bench rig](../../docs/bench-rig.md) |
 | [`main/esp32_mcp9700_port.hpp`](main/esp32_mcp9700_port.hpp) | The ESP-IDF port: ADC, enable pin, delay, log |
 | [`CMakeLists.txt`](CMakeLists.txt) | The ESP-IDF project; `EXTRA_COMPONENT_DIRS` points at the repository root, which is the component |
 | [`app_config.yml`](app_config.yml) | The app matrix for the scripts, CI and the docs |
