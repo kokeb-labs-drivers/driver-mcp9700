@@ -13,8 +13,8 @@ version bump (a minor bump before 1.0).
 
 ### Added
 
-- A bench test for a real sensor (`mcp9700_bench_test` for the ESP32-C6, [Bench rig](docs/bench-rig.md)): guided steps and
-  one PASS, FAIL or SKIP line per requirement. It is tested on the host against the sensor model and not yet run on
+- A bench test for a real sensor (`mcp9700_bench_test` for the ESP32-C6, `docs/bench-rig.md`): guided steps
+  and one PASS, FAIL or SKIP line per requirement. It is tested on the host against the sensor model and not yet run on
   hardware.
 - Requirements 037 to 043 for behaviour that had none: the conversion helpers, the error names, the defaults and
   presets, the `Custom` warning, the fields of a measurement, `GetSpec()` and the reason a start failed.
@@ -38,12 +38,12 @@ version bump (a minor bump before 1.0).
 
 ### Fixed
 
-- A `GpioSet()`, `DelayUs()` or `Log()` hook with the wrong parameters is a compile error. It was taken for a missing hook, so a
-  sensor behind such a `GpioSet()` was never powered.
+- A `GpioSet()`, `DelayUs()` or `Log()` hook with the wrong parameters is a compile error. It was taken for a missing
+  hook, so a sensor behind such a `GpioSet()` was never powered.
 - The ESP32 port uses the ADC calibration of the channel it reads. It used that of channel 0 for every channel.
 - The ESP32 example sets a 4 °C margin, so that a grounded pin is refused in spite of the ADC's ±40 mV error.
-- Requirements 008, 011 and 018 say what the driver does in the cases they left out: a stop of a stopped driver, a reading that fails
-  part-way, and a switch-off that fails after a failed start.
+- Requirements 008, 011 and 018 say what the driver does in the cases they left out: a stop of a stopped driver, a
+  reading that fails part-way, and a switch-off that fails after a failed start.
 
 ### Changed
 

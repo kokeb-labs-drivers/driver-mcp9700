@@ -136,7 +136,7 @@ TEST_CASE("One clipped conversion among good ones is Saturated, at every positio
   }
 }
 
-// Verifies: REQ-MCP9700-016
+// Verifies: REQ-MCP9700-016, REQ-MCP9700-041
 TEST_CASE("The spread is compared at VOUT, after the divider") {
   ScriptPort port;
   Config c{};

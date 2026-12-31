@@ -49,7 +49,7 @@ tests run against a model written from the datasheet, so a pass says nothing abo
 | [REQ-MCP9700-023](#req-mcp9700-023) | 2 | not run |
 | [REQ-MCP9700-024](#req-mcp9700-024) | 2 | not run |
 | [REQ-MCP9700-025](#req-mcp9700-025) | 1 | not run |
-| [REQ-MCP9700-041](#req-mcp9700-041) | 1 | not run |
+| [REQ-MCP9700-041](#req-mcp9700-041) | 2 | not run |
 | [REQ-MCP9700-026](#req-mcp9700-026) | 6 | not run |
 | [REQ-MCP9700-027](#req-mcp9700-027) | 7 | not run |
 | [REQ-MCP9700-028](#req-mcp9700-028) | 2 | not run |
@@ -500,6 +500,7 @@ the same conversions.
 
 Tests:
 
+- The spread is compared at VOUT, after the divider (`tests/test_boundaries.cpp`)
 - The spread limit: exactly max\_spread\_mv passes, one more is Unstable (`tests/test_boundaries.cpp`)
 
 ## Configuration

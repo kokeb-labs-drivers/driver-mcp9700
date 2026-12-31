@@ -52,8 +52,8 @@ test too (`mcp9700_host_example`) and its output is part of the check.
 **Requirements traced to host tests; not verified on hardware; not certified.**
 
 [`docs/requirements.yml`](requirements.yml) lists what the driver promises, one testable statement per entry with its
-source. Each entry is approved or proposed; the page says how many are approved. A test names the requirements it verifies in one comment
-line above it, and the code of a safety requirement names it too:
+source. Each entry is approved or proposed; the page says how many are approved. A test names the requirements it
+verifies in one comment line above it, and the code of a safety requirement names it too:
 
 ```cpp
 // Verifies: REQ-MCP9700-014
@@ -200,5 +200,5 @@ driver states how far it has been checked as a level, in `driver.yml` (`hardware
 
 The bench test is ready and **not yet run**: [Bench rig](bench-rig.md) has the wiring, the steps, the limits and the
 requirements that hardware cannot show. Its own logic is tested on the host against the sensor model
-(`mcp9700_bench_test_check`). The `hardware-validation` skill says what evidence each level needs and how to write the rig document.
-`tools/check_hardware.py` keeps the level, the badge and the evidence in step.
+(`mcp9700_bench_test_check`). The `hardware-validation` skill says what evidence each level needs and how to write the
+rig document. `tools/check_hardware.py` keeps the level, the badge and the evidence in step.

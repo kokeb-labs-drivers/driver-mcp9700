@@ -76,7 +76,7 @@ public:
   void DelayUs(uint32_t us) {
     chip.Advance(us);
   }
-  int64_t NowUs() {
+  int64_t NowUs() const {
     return chip.time_us;
   }
   std::size_t FreeHeap() {
@@ -97,22 +97,28 @@ public:
       answer = static_cast<int32_t>(chip.SensorMv()) + meter_error_mv;
       return true;
     }
-    chip.temperature_mc = (question == BenchQuestion::IceBath)     ? 0
-                          : (question == BenchQuestion::WarmWater) ? 60'000
-                                                                   : 23'000;
+    if (question == BenchQuestion::RoomTemperature) {
+      chip.temperature_mc = 23'000;
+    } else {
+      chip.temperature_mc = (question == BenchQuestion::IceBath) ? 0 : 60'000;
+    }
     answer = chip.temperature_mc + reference_error_mc;
     return true;
   }
   void Print(const char* line) {
     const std::string_view text(line);
-    lines_ok = lines_ok && text.size() < 199U && text.substr(0, 6) == "BENCH ";
+    lines_ok = lines_ok && text.size() < 199U && text.starts_with("BENCH ");
     end = line;
     if (text.substr(6, 12) != "REQ-MCP9700-") {
       return;
     }
     const std::string req(text.substr(18, 3));
     const std::string_view verdict = text.substr(22, 4);
-    (verdict == "PASS" ? passed : (verdict == "FAIL" ? failed : skipped)).insert(req);
+    if (verdict == "SKIP") {
+      skipped.insert(req);
+    } else {
+      (verdict == "PASS" ? passed : failed).insert(req);
+    }
   }
 
 private:
