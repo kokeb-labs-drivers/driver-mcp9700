@@ -68,7 +68,7 @@ TEST_CASE("Start-up maps every output fault to NoDevice") {
   CHECK_EQ(sensor.EnsureInitialized().error, Error::NoDevice);
 }
 
-// Verifies: REQ-MCP9700-011
+// Verifies: REQ-MCP9700-011@2
 TEST_CASE("The first conversion after a channel switch is wrong, and discard "
           "removes it") {
   for (const uint8_t discard : {uint8_t{0}, uint8_t{1}}) {
@@ -138,7 +138,26 @@ TEST_CASE("Precedence: Saturated beats Unstable beats the window") {
   CHECK_EQ(run(high_unstable), Error::Unstable);
 }
 
-// Verifies: REQ-MCP9700-018, REQ-MCP9700-020
+// Verifies: REQ-MCP9700-017
+TEST_CASE("Precedence: Bus beats what the conversions before it would have said") {
+  mcp9700_test::ScriptPort port;
+  mcp9700::Config c{};
+  c.samples = 3;
+  c.discard_conversions = 0;
+  mcp9700::MCP9700<mcp9700_test::ScriptPort> sensor(port, c);
+  REQUIRE(sensor.EnsureInitialized().ok());
+  const uint32_t before_failure[3][2] = {{3300, 3300}, {100, 900}, {0, 0}};
+  for (const auto& pair : before_failure) { // Saturated, Unstable, OutputLow
+    port.values[0] = pair[0];
+    port.values[1] = pair[1];
+    port.count = 2;
+    port.next = 0;
+    port.fail_at = port.conversions + 2;
+    CHECK_EQ(sensor.ReadMeasurement().error, Error::Bus);
+  }
+}
+
+// Verifies: REQ-MCP9700-011@2, REQ-MCP9700-018@2, REQ-MCP9700-020
 TEST_CASE("A failure of conversion k is Bus, stops there, and leaves the next "
           "read intact") {
   const int total = 1 + 8;
@@ -155,7 +174,7 @@ TEST_CASE("A failure of conversion k is Bus, stops there, and leaves the next "
   }
 }
 
-// Verifies: REQ-MCP9700-006, REQ-MCP9700-010, REQ-MCP9700-018
+// Verifies: REQ-MCP9700-006, REQ-MCP9700-010, REQ-MCP9700-018@2
 TEST_CASE("Bus failures at start-up: ADC bring-up, pin write, conversion, "
           "switch-off") {
   {
@@ -225,5 +244,15 @@ TEST_CASE("A failed switch-off is retried by EnsureInitialized() and Sleep(), as
   port.gpio_ok = true;
   REQUIRE(sensor.EnsureInitialized().ok());
   REQUIRE(sensor.Sleep().ok());
+  CHECK(!port.state.powered);
+  // The same through Deinitialize().
+  REQUIRE(sensor.EnsureInitialized().ok());
+  port.gpio_ok = false;
+  CHECK_EQ(sensor.Deinitialize().error, Error::Bus);
+  CHECK(!sensor.IsInitialized());
+  CHECK(port.state.powered);
+  port.gpio_ok = true;
+  REQUIRE(sensor.EnsureInitialized().ok());
+  REQUIRE(sensor.Deinitialize().ok());
   CHECK(!port.state.powered);
 }

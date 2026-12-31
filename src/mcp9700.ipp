@@ -64,7 +64,7 @@ Result<void> MCP9700<Port>::EnsureInitialized() noexcept {
   return Result<void>::Success();
 }
 
-// Implements: REQ-MCP9700-002, REQ-MCP9700-003, REQ-MCP9700-008
+// Implements: REQ-MCP9700-002, REQ-MCP9700-003, REQ-MCP9700-008@2, REQ-MCP9700-018@2
 template <AdcPort Port>
 Result<void> MCP9700<Port>::initialize() noexcept {
   const auto spec = ResolveSpec(config_);
@@ -109,6 +109,7 @@ Result<void> MCP9700<Port>::failStartup(Error reason) noexcept {
   return Result<void>::Failure(Error::NoDevice);
 }
 
+// Implements: REQ-MCP9700-008@2, REQ-MCP9700-018@2
 template <AdcPort Port>
 Result<void> MCP9700<Port>::switchOff() noexcept {
   if constexpr (detail::HasGpioSet<Port>) {
@@ -120,7 +121,7 @@ Result<void> MCP9700<Port>::switchOff() noexcept {
   return Result<void>::Success();
 }
 
-// Implements: REQ-MCP9700-008
+// Implements: REQ-MCP9700-008@2
 template <AdcPort Port>
 Result<void> MCP9700<Port>::Deinitialize() noexcept {
   if (!initialized_) {
@@ -131,7 +132,7 @@ Result<void> MCP9700<Port>::Deinitialize() noexcept {
   return switchOff();
 }
 
-// Implements: REQ-MCP9700-005, REQ-MCP9700-008
+// Implements: REQ-MCP9700-005, REQ-MCP9700-008@2
 template <AdcPort Port>
 Result<void> MCP9700<Port>::Sleep() noexcept {
   if (!initialized_) {
@@ -200,6 +201,7 @@ uint32_t MCP9700<Port>::ResolutionMilliC() const noexcept {
   return static_cast<uint32_t>(detail::CeilDiv(step_uv * kMicroPerMilli, spec.value.tc_uv_per_c));
 }
 
+// Implements: REQ-MCP9700-018@2, REQ-MCP9700-019
 template <AdcPort Port>
 Result<uint32_t> MCP9700<Port>::readOnce() noexcept {
   uint32_t mv = 0U;
@@ -211,7 +213,7 @@ Result<uint32_t> MCP9700<Port>::readOnce() noexcept {
   return Result<uint32_t>::Success(mv);
 }
 
-// Implements: REQ-MCP9700-018
+// Implements: REQ-MCP9700-012, REQ-MCP9700-018@2
 template <AdcPort Port>
 Result<detail::Samples> MCP9700<Port>::collect() noexcept {
   const uint32_t discard = config_.discard_conversions;

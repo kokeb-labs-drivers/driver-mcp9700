@@ -51,7 +51,7 @@ TEST_CASE("A settle of 0 is a valid declaration and still calls DelayUs once") {
   CHECK_EQ(port.state.delay_calls, 1);
 }
 
-// Verifies: REQ-MCP9700-011
+// Verifies: REQ-MCP9700-011@2
 TEST_CASE("Intervals: discard + samples - 1 waits, none after the last, none "
           "when the interval is 0") {
   struct Shape {
@@ -80,7 +80,7 @@ TEST_CASE("Intervals: discard + samples - 1 waits, none after the last, none "
   }
 }
 
-// Verifies: REQ-MCP9700-011, REQ-MCP9700-021
+// Verifies: REQ-MCP9700-011@2, REQ-MCP9700-021
 TEST_CASE("ReadOutputMv and ReadTemperatureMilliC send exactly one reading's "
           "traffic") {
   MinimalPort port;

@@ -9,11 +9,11 @@ This page is generated from `docs/requirements.yml` and the tags in the tests; d
 
 | Count | |
 | --- | --- |
-| Requirements | 36 |
-| Approved by a person | 36 of 36 |
+| Requirements | 43 |
+| Approved by a person | 33 of 43 |
 | Safety requirements | 15 |
-| With at least one linked test | 36 |
-| Verified on hardware | 0 of 36 (not run) |
+| With at least one linked test | 43 |
+| Verified on hardware | 0 of 43 (not run) |
 
 A link is a claim that the test proves the requirement; a reviewer decides whether it does. The host
 tests run against a model written from the datasheet, so a pass says nothing about a real chip.
@@ -22,7 +22,7 @@ tests run against a model written from the datasheet, so a pass says nothing abo
 
 | Requirement | Linked tests | Hardware |
 | --- | --- | --- |
-| [REQ-MCP9700-001](#req-mcp9700-001) | 2 | not run |
+| [REQ-MCP9700-001](#req-mcp9700-001) | 3 | not run |
 | [REQ-MCP9700-002](#req-mcp9700-002) | 3 | not run |
 | [REQ-MCP9700-003](#req-mcp9700-003) | 6 | not run |
 | [REQ-MCP9700-004](#req-mcp9700-004) | 2 | not run |
@@ -32,32 +32,39 @@ tests run against a model written from the datasheet, so a pass says nothing abo
 | [REQ-MCP9700-008](#req-mcp9700-008) | 3 | not run |
 | [REQ-MCP9700-009](#req-mcp9700-009) | 1 | not run |
 | [REQ-MCP9700-010](#req-mcp9700-010) | 3 | not run |
-| [REQ-MCP9700-011](#req-mcp9700-011) | 5 | not run |
-| [REQ-MCP9700-012](#req-mcp9700-012) | 9 | not run |
+| [REQ-MCP9700-040](#req-mcp9700-040) | 1 | not run |
+| [REQ-MCP9700-043](#req-mcp9700-043) | 1 | not run |
+| [REQ-MCP9700-011](#req-mcp9700-011) | 7 | not run |
+| [REQ-MCP9700-012](#req-mcp9700-012) | 8 | not run |
 | [REQ-MCP9700-013](#req-mcp9700-013) | 2 | not run |
 | [REQ-MCP9700-014](#req-mcp9700-014) | 11 | not run |
-| [REQ-MCP9700-015](#req-mcp9700-015) | 5 | not run |
-| [REQ-MCP9700-016](#req-mcp9700-016) | 4 | not run |
-| [REQ-MCP9700-017](#req-mcp9700-017) | 3 | not run |
+| [REQ-MCP9700-015](#req-mcp9700-015) | 6 | not run |
+| [REQ-MCP9700-016](#req-mcp9700-016) | 5 | not run |
+| [REQ-MCP9700-017](#req-mcp9700-017) | 4 | not run |
 | [REQ-MCP9700-018](#req-mcp9700-018) | 5 | not run |
 | [REQ-MCP9700-019](#req-mcp9700-019) | 3 | not run |
 | [REQ-MCP9700-020](#req-mcp9700-020) | 2 | not run |
-| [REQ-MCP9700-021](#req-mcp9700-021) | 3 | not run |
+| [REQ-MCP9700-021](#req-mcp9700-021) | 4 | not run |
 | [REQ-MCP9700-022](#req-mcp9700-022) | 3 | not run |
 | [REQ-MCP9700-023](#req-mcp9700-023) | 2 | not run |
 | [REQ-MCP9700-024](#req-mcp9700-024) | 2 | not run |
 | [REQ-MCP9700-025](#req-mcp9700-025) | 1 | not run |
-| [REQ-MCP9700-026](#req-mcp9700-026) | 7 | not run |
+| [REQ-MCP9700-041](#req-mcp9700-041) | 1 | not run |
+| [REQ-MCP9700-026](#req-mcp9700-026) | 6 | not run |
 | [REQ-MCP9700-027](#req-mcp9700-027) | 7 | not run |
 | [REQ-MCP9700-028](#req-mcp9700-028) | 2 | not run |
 | [REQ-MCP9700-029](#req-mcp9700-029) | 3 | not run |
 | [REQ-MCP9700-030](#req-mcp9700-030) | 2 | not run |
 | [REQ-MCP9700-031](#req-mcp9700-031) | 5 | not run |
-| [REQ-MCP9700-032](#req-mcp9700-032) | 7 | not run |
+| [REQ-MCP9700-037](#req-mcp9700-037) | 4 | not run |
+| [REQ-MCP9700-039](#req-mcp9700-039) | 1 | not run |
+| [REQ-MCP9700-042](#req-mcp9700-042) | 1 | not run |
+| [REQ-MCP9700-032](#req-mcp9700-032) | 9 | not run |
 | [REQ-MCP9700-033](#req-mcp9700-033) | 2 | not run |
 | [REQ-MCP9700-034](#req-mcp9700-034) | 2 | not run |
 | [REQ-MCP9700-035](#req-mcp9700-035) | 1 | not run |
-| [REQ-MCP9700-036](#req-mcp9700-036) | 1 | not run |
+| [REQ-MCP9700-036](#req-mcp9700-036) | 2 | not run |
+| [REQ-MCP9700-038](#req-mcp9700-038) | 1 | not run |
 
 ## Start and stop
 
@@ -72,6 +79,7 @@ Tests:
 
 - The constructor and every member function are noexcept (`tests/test_contract.cpp`)
 - The constructor does no I/O and every call returns NotInitialized before the start (`tests/test_lifecycle.cpp`)
+- The constructor stores every field of the configuration it is given (`tests/test_lifecycle.cpp`)
 
 ### REQ-MCP9700-002
 
@@ -172,10 +180,10 @@ Tests:
 
 ### REQ-MCP9700-008
 
-With `GpioSet()`, only `EnsureInitialized()` drives the supply pin `ACTIVE`; `Deinitialize()` and `Sleep()` drive it
-`INACTIVE`.
+With `GpioSet()`, only `EnsureInitialized()` drives the supply pin `ACTIVE`. On a started driver, `Deinitialize()`
+and `Sleep()` drive it `INACTIVE`.
 
-- **Status:** approved, version 1
+- **Status:** proposed, version 2
 - **Source:** DS20001942 L, 4.2, p. 11 (shutdown from an I/O pin)
 - **Safety requirement.** If it fails: The sensor is powered, or left powered, without the application asking.
 - **Code:** `src/mcp9700.ipp`
@@ -212,18 +220,44 @@ Tests:
 - Bus failures at start-up: ADC bring-up, pin write, conversion, switch-off (`tests/test_faults.cpp`)
 - fuzz\_mcp9700\_corpus (`tests/fuzz/fuzz_mcp9700.cpp`)
 
-## Reading
+### REQ-MCP9700-040
 
-### REQ-MCP9700-011
+A start with a `Custom` part logs one warning that the coefficients are the caller's responsibility; a named part
+logs none.
 
-A reading sends exactly `discard_conversions + samples` conversions, waits `sample_interval_us` between them and
-after none, leaves the discarded ones out of the result, and never retries.
-
-- **Status:** approved, version 1
+- **Status:** proposed, version 1
 - **Source:** Design decision
 
 Tests:
 
+- A Custom start logs its one warning, a named one does not (`tests/test_lifecycle.cpp`)
+
+### REQ-MCP9700-043
+
+A start that returns `NoDevice` logs one error line that names the failed check: too low, too high, at the full
+scale, or unstable.
+
+- **Status:** proposed, version 1
+- **Source:** Design decision
+
+Tests:
+
+- The log line of a NoDevice start names the check that failed (`tests/test_contract.cpp`)
+
+## Reading
+
+### REQ-MCP9700-011
+
+A reading in which no conversion fails makes exactly `discard_conversions + samples` conversions, with a wait of
+`sample_interval_us` between two of them. The discarded ones decide nothing. No failed conversion is retried.
+
+- **Status:** proposed, version 2
+- **Source:** Design decision
+
+Tests:
+
+- A discarded conversion decides nothing, whatever it reads (`tests/test_boundaries.cpp`)
+- A failure of conversion k is Bus, stops there, and leaves the next read intact (`tests/test_faults.cpp`)
 - Intervals: discard + samples - 1 waits, none after the last, none when the interval is 0 (`tests/test_timing.cpp`)
 - ReadOutputMv and ReadTemperatureMilliC send exactly one reading's traffic (`tests/test_timing.cpp`)
 - The first conversion after a channel switch is wrong, and discard removes it (`tests/test_faults.cpp`)
@@ -245,7 +279,6 @@ Tests:
 
 - Dividers: 2/1 and 3/2 scale the pin back to VOUT and round half away from zero (`tests/test_boundaries.cpp`)
 - Every named variant and every synthetic custom part tracks the model, -60 to +160 C (`tests/test_model.cpp`)
-- Extremes do not overflow: huge inputs are clamped (`tests/test_conversion.cpp`)
 - Extremes: 64 samples, divider 65535 and a 10 V full scale do not overflow (`tests/test_boundaries.cpp`)
 - OutputMvToMilliC matches the oracle for every mV 0 to 4000, every variant (`tests/test_conversion.cpp`)
 - Reference points of both families (`tests/test_conversion.cpp`)
@@ -305,6 +338,7 @@ A reading with a conversion within one ADC step of the declared full scale, or a
 Tests:
 
 - A clip below the declared full scale is Saturated only when the declaration says so (`tests/test_faults.cpp`)
+- One clipped conversion among good ones is Saturated, at every position (`tests/test_boundaries.cpp`)
 - Saturation: full scale minus one LSB is the boundary, at every resolution (`tests/test_boundaries.cpp`)
 - Stuck, floating and noisy lines are errors, never data (`tests/test_faults.cpp`)
 - The driver equals the oracle over random conversions of random valid configurations (`tests/test_model.cpp`)
@@ -323,6 +357,7 @@ Tests:
 
 - Stuck, floating and noisy lines are errors, never data (`tests/test_faults.cpp`)
 - The driver equals the oracle over random conversions of random valid configurations (`tests/test_model.cpp`)
+- The spread is compared at VOUT, after the divider (`tests/test_boundaries.cpp`)
 - The spread limit: exactly max\_spread\_mv passes, one more is Unstable (`tests/test_boundaries.cpp`)
 - fuzz\_mcp9700\_corpus (`tests/fuzz/fuzz_mcp9700.cpp`)
 
@@ -335,15 +370,17 @@ When more than one error applies, the order is `Bus`, `Saturated`, `Unstable`, t
 
 Tests:
 
+- Precedence: Bus beats what the conversions before it would have said (`tests/test_faults.cpp`)
 - Precedence: Saturated beats Unstable beats the window (`tests/test_faults.cpp`)
 - The driver equals the oracle over random conversions of random valid configurations (`tests/test_model.cpp`)
 - fuzz\_mcp9700\_corpus (`tests/fuzz/fuzz_mcp9700.cpp`)
 
 ### REQ-MCP9700-018
 
-Every port failure is returned as `Bus`. A reading stops at the first failed conversion.
+A failed ADC bring-up, conversion or supply write is returned as `Bus`, and a reading stops at the first failed
+conversion. One exception: when the switch-off after a failed start fails too, the start's own error is returned.
 
-- **Status:** approved, version 1
+- **Status:** proposed, version 2
 - **Source:** Design decision (Kokeb Labs driver standard)
 - **Safety requirement.** If it fails: A failed conversion is averaged into a temperature.
 - **Code:** `src/mcp9700.ipp`
@@ -363,7 +400,7 @@ A failed call returns the value zero, never a partial or an earlier reading.
 - **Status:** approved, version 1
 - **Source:** Design decision
 - **Safety requirement.** If it fails: A caller that ignores the error uses a partial or old value as a temperature.
-- **Code:** `inc/mcp9700_types.hpp`
+- **Code:** `inc/mcp9700_types.hpp`, `src/mcp9700.ipp`
 
 Tests:
 
@@ -396,6 +433,7 @@ Tests:
 
 - Dividers: 2/1 and 3/2 scale the pin back to VOUT and round half away from zero (`tests/test_boundaries.cpp`)
 - ReadOutputMv and ReadTemperatureMilliC send exactly one reading's traffic (`tests/test_timing.cpp`)
+- ReadOutputMv is the mean of the conversions, not one of them (`tests/test_boundaries.cpp`)
 - fuzz\_mcp9700\_corpus (`tests/fuzz/fuzz_mcp9700.cpp`)
 
 ### REQ-MCP9700-022
@@ -449,7 +487,20 @@ Each named part reads over its whole specified temperature range with its defaul
 
 Tests:
 
-- Every named variant and every synthetic custom part tracks the model, -60 to +160 C (`tests/test_model.cpp`)
+- Each named part reads over its whole range with its default configuration, at both ends of its accuracy band
+  (`tests/test_model.cpp`)
+
+### REQ-MCP9700-041
+
+`ReadMeasurement()` returns the temperature, the mean voltage and the spread (largest minus smallest, at VOUT) of
+the same conversions.
+
+- **Status:** proposed, version 1
+- **Source:** Design decision
+
+Tests:
+
+- The spread limit: exactly max\_spread\_mv passes, one more is Unstable (`tests/test_boundaries.cpp`)
 
 ## Configuration
 
@@ -469,7 +520,6 @@ Tests:
 - Every numeric field is checked at its limit (`tests/test_validation.cpp`)
 - Extremes: 64 samples, divider 65535 and a 10 V full scale do not overflow (`tests/test_boundaries.cpp`)
 - The averaging window is capped at 1 000 000 us, exactly (`tests/test_validation.cpp`)
-- The presets are valid, and Config{} is the datasheet typical MCP9700 (`tests/test_validation.cpp`)
 - Validate agrees with the oracle over a grid of configurations (`tests/test_validation.cpp`)
 
 ### REQ-MCP9700-027
@@ -545,6 +595,46 @@ Tests:
 - The MCP9700B with the High option from Kconfig (`tests/test_kconfig.cpp`)
 - Without Kconfig, KconfigDefaults() equals Config{} (`tests/test_kconfig.cpp`)
 
+### REQ-MCP9700-037
+
+The pure conversions apply no range check. `OutputMvToMilliC()` solves Equation 4-1 for the temperature and takes a
+voltage above 65535 mV as 65535 mV. `MilliCToOutputMv()` is its inverse to the nearest millivolt, 0 where the output
+would be negative. `ToCelsius()` divides by 1000.
+
+- **Status:** proposed, version 1
+- **Source:** DS20001942 L, Equation 4-1, p. 10; design decision (limits)
+
+Tests:
+
+- Extremes do not overflow: huge inputs are clamped (`tests/test_conversion.cpp`)
+- MilliCToOutputMv round-trips within one millivolt (`tests/test_conversion.cpp`)
+- Reference points of both families (`tests/test_conversion.cpp`)
+- ToCelsius and the constants (`tests/test_conversion.cpp`)
+
+### REQ-MCP9700-039
+
+`Config{}` holds the defaults of the Configuration page, and each preset is `Config{}` with only its documented
+fields changed. All of them pass `Validate()`.
+
+- **Status:** proposed, version 1
+- **Source:** Design decision (Configuration page)
+
+Tests:
+
+- Config{} holds the documented defaults, and each preset changes only its own fields (`tests/test_validation.cpp`)
+
+### REQ-MCP9700-042
+
+`GetSpec()` returns the table row of a named part, the declaration of a `Custom` one, and `InvalidArgument` for an
+invalid configuration.
+
+- **Status:** proposed, version 1
+- **Source:** Design decision
+
+Tests:
+
+- GetSpec returns the row of a named part and the declaration of a Custom one (`tests/test_variant_table.cpp`)
+
 ## Port and build
 
 ### REQ-MCP9700-032
@@ -559,8 +649,10 @@ Tests:
 - compile\_fail\_adc\_returns\_void (`tests/compile_fail/adc_returns_void.cpp`)
 - compile\_fail\_delay\_us\_narrowed (`tests/compile_fail/delay_us_narrowed.cpp`)
 - compile\_fail\_gpio\_set\_returns\_void (`tests/compile_fail/gpio_set_returns_void.cpp`)
+- compile\_fail\_gpio\_set\_wrong\_parameters (`tests/compile_fail/gpio_set_wrong_parameters.cpp`)
 - compile\_fail\_hook\_narrowed\_parameter (`tests/compile_fail/hook_narrowed_parameter.cpp`)
 - compile\_fail\_hook\_not\_noexcept (`tests/compile_fail/hook_not_noexcept.cpp`)
+- compile\_fail\_log\_wrong\_parameters (`tests/compile_fail/log_wrong_parameters.cpp`)
 - compile\_fail\_not\_a\_port (`tests/compile_fail/not_a_port.cpp`)
 - compile\_fail\_port\_without\_delay (`tests/compile_fail/port_without_delay.cpp`)
 
@@ -610,3 +702,15 @@ The version getters return the version of the build system.
 Tests:
 
 - mcp9700\_version (`tests/test_version.cpp`)
+- mcp9700\_version\_probe (`tests/test_version.cpp`)
+
+### REQ-MCP9700-038
+
+`ToString()` returns each error's own name, and "Unknown" for a value that is no error.
+
+- **Status:** proposed, version 1
+- **Source:** Design decision (Kokeb Labs driver standard)
+
+Tests:
+
+- ToString gives each error its own name, and Unknown to a value that is none (`tests/test_errors.cpp`)

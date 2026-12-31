@@ -103,14 +103,13 @@ constexpr uint64_t AdcCodes(const Config& config) noexcept {
 }
 
 /**
- * @brief One ADC step in millivolts at the pin, rounded up, at least 1:
- * `ceil(full_scale / 2^bits)`.
+ * @brief One ADC step in millivolts at the pin, rounded up:
+ * `ceil(full_scale / 2^bits)`, so at least 1 for a valid configuration.
  * @param config A valid configuration.
  * @return The step.
  */
 constexpr uint64_t AdcLsbMv(const Config& config) noexcept {
-  const uint64_t lsb = CeilDiv(config.adc_full_scale_mv, AdcCodes(config));
-  return (lsb > 0U) ? lsb : uint64_t{1};
+  return CeilDiv(config.adc_full_scale_mv, AdcCodes(config));
 }
 
 /**

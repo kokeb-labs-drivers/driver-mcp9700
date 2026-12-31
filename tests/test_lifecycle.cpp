@@ -33,6 +33,49 @@ TEST_CASE("The constructor does no I/O and every call returns NotInitialized "
   CHECK(sensor.GetConfig().variant == mcp9700::Variant::Mcp9700);
 }
 
+// Verifies: REQ-MCP9700-001
+TEST_CASE("The constructor stores every field of the configuration it is given") {
+  FullPort port;
+  mcp9700::Config c = mcp9700_test::ValidCustom();
+  c.channel = 5;
+  c.adc_full_scale_mv = 5000;
+  c.adc_resolution_bits = 10;
+  c.divider_num = 3;
+  c.divider_den = 2;
+  c.offset_cal_mc = -1200;
+  c.range_margin_mc = 2000;
+  c.samples = 4;
+  c.sample_interval_us = 50;
+  c.discard_conversions = 2;
+  c.max_spread_mv = 12;
+  c.power_on_settle_us = 4000;
+  const mcp9700::MCP9700<FullPort> sensor(port, c);
+  const mcp9700::Config& s = sensor.GetConfig();
+  CHECK_EQ(s.channel, c.channel);
+  CHECK(s.variant == c.variant);
+  CHECK_EQ(s.custom.v0_mv, c.custom.v0_mv);
+  CHECK_EQ(s.custom.tc_uv_per_c, c.custom.tc_uv_per_c);
+  CHECK_EQ(s.custom.min_mc, c.custom.min_mc);
+  CHECK_EQ(s.custom.max_mc, c.custom.max_mc);
+  CHECK_EQ(s.custom.accuracy_min_mc, c.custom.accuracy_min_mc);
+  CHECK_EQ(s.custom.accuracy_max_mc, c.custom.accuracy_max_mc);
+  CHECK_EQ(s.adc_full_scale_mv, c.adc_full_scale_mv);
+  CHECK_EQ(s.adc_resolution_bits, c.adc_resolution_bits);
+  CHECK_EQ(s.divider_num, c.divider_num);
+  CHECK_EQ(s.divider_den, c.divider_den);
+  CHECK_EQ(s.offset_cal_mc, c.offset_cal_mc);
+  CHECK_EQ(s.range_margin_mc, c.range_margin_mc);
+  CHECK_EQ(s.samples, c.samples);
+  CHECK_EQ(s.sample_interval_us, c.sample_interval_us);
+  CHECK_EQ(s.discard_conversions, c.discard_conversions);
+  CHECK_EQ(s.max_spread_mv, c.max_spread_mv);
+  CHECK_EQ(s.power_on_settle_us, c.power_on_settle_us);
+  mcp9700::Config high{};
+  high.range = mcp9700::TemperatureClass::High;
+  const mcp9700::MCP9700<FullPort> hot(port, high);
+  CHECK(hot.GetConfig().range == mcp9700::TemperatureClass::High);
+}
+
 // Verifies: REQ-MCP9700-003, REQ-MCP9700-004
 TEST_CASE("EnsureInitialized powers the sensor, waits, reads once, then is a no-op") {
   FullPort port;
@@ -68,7 +111,7 @@ TEST_CASE("A failed start stays uninitialised, powers the sensor off and can "
   REQUIRE(sensor.EnsureInitialized().ok());
 }
 
-// Verifies: REQ-MCP9700-005, REQ-MCP9700-008
+// Verifies: REQ-MCP9700-005, REQ-MCP9700-008@2
 TEST_CASE("Deinitialize switches off first and then every read is "
           "NotInitialized; Sleep and wake") {
   FullPort port;
@@ -165,6 +208,7 @@ TEST_CASE("A supply that drops mid-run reads as OutputLow, not as a temperature"
   CHECK(sensor.ReadMeasurement().ok());
 }
 
+// Verifies: REQ-MCP9700-040
 TEST_CASE("A Custom start logs its one warning, a named one does not") {
   FullPort custom_port;
   mcp9700::MCP9700<FullPort> custom(custom_port, mcp9700_test::ValidCustom());

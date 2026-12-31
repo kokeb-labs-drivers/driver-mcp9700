@@ -6,7 +6,9 @@
  * set of synthetic `Custom` parts, swept across temperature, against the model
  * and against the oracle.
  */
+#include <array>
 #include <cmath>
+#include <cstddef>
 
 #include "mcp9700.hpp"
 #include "reference_mcp9700.hpp"
@@ -92,7 +94,7 @@ void Sweep(const Part& p, uint16_t samples, double noise_mv) {
 
 } // namespace
 
-// Verifies: REQ-MCP9700-012, REQ-MCP9700-025
+// Verifies: REQ-MCP9700-012
 TEST_CASE("Every named variant and every synthetic custom part tracks the "
           "model, -60 to +160 C") {
   Part parts[16];
@@ -113,6 +115,7 @@ TEST_CASE("The driver equals the oracle over random conversions of random "
   mcp9700_test::Rng rng;
   Part parts[16];
   const std::size_t n = Parts(parts);
+  std::array<int, 256> outcomes{}; // how often a first reading ended with each Error value
   for (int round = 0; round < 3000; ++round) {
     mcp9700::Config c = parts[static_cast<std::size_t>(round) % n].config;
     c.samples = static_cast<uint16_t>(1 + static_cast<int>((rng.Next() + 1.0) * 31.0));
@@ -121,8 +124,9 @@ TEST_CASE("The driver equals the oracle over random conversions of random "
     c.divider_num = static_cast<uint16_t>(1 + static_cast<int>((rng.Next() + 1.0) * 3.0));
     c.divider_den = static_cast<uint16_t>(1 + static_cast<int>((rng.Next() + 1.0) * 2.0));
     c.adc_full_scale_mv = 3300 + static_cast<uint32_t>((rng.Next() + 1.0) * 1000.0);
-    c.max_spread_mv = 1000;
+    c.max_spread_mv = static_cast<uint32_t>((rng.Next() + 1.0) * 15.0);
     c.range_margin_mc = static_cast<int32_t>((rng.Next() + 1.0) * 8000.0);
+    c.offset_cal_mc = static_cast<int32_t>(rng.Next() * 20'000.0);
     REQUIRE(mcp9700_ref::Valid(c));
     // The conversions are whatever the port says: a scripted port, not the
     // sensor model.
@@ -138,10 +142,12 @@ TEST_CASE("The driver equals the oracle over random conversions of random "
       }
       void DelayUs(uint32_t /*us*/) noexcept {}
     } port;
-    const uint32_t centre =
-        static_cast<uint32_t>((rng.Next() + 1.0) * 700.0 * static_cast<double>(c.divider_den) /
-                              static_cast<double>(c.divider_num)) +
-        1U;
+    // Two rounds in three aim near a real sensor's output; the third takes any level up to beyond
+    // the full scale, so that every error is reached.
+    const double aim = ((round % 3) == 2) ? static_cast<double>(c.adc_full_scale_mv) * 0.6
+                                          : 700.0 * static_cast<double>(c.divider_den) /
+                                                static_cast<double>(c.divider_num);
+    const uint32_t centre = static_cast<uint32_t>((rng.Next() + 1.0) * aim) + 1U;
     const std::size_t total = static_cast<std::size_t>(c.discard_conversions) + c.samples;
     for (uint32_t& v : port.values) {
       v = centre + static_cast<uint32_t>((rng.Next() + 1.0) * 5.0);
@@ -151,6 +157,7 @@ TEST_CASE("The driver equals the oracle over random conversions of random "
     // oracle.
     const auto init = sensor.EnsureInitialized();
     const auto expect = mcp9700_ref::Evaluate(c, &port.values[c.discard_conversions], c.samples);
+    outcomes.at(static_cast<std::size_t>(expect.error))++;
     if (expect.error == Error::Ok) {
       REQUIRE(init.ok());
     } else {
@@ -172,33 +179,43 @@ TEST_CASE("The driver equals the oracle over random conversions of random "
       }
     }
   }
+  // The comparison says nothing about an outcome that the random inputs never reach.
+  for (const Error e :
+       {Error::Ok, Error::Saturated, Error::Unstable, Error::OutputLow, Error::OutputHigh}) {
+    CHECK(outcomes.at(static_cast<std::size_t>(e)) >= 50);
+  }
 }
 
-TEST_CASE("Accuracy offsets keep a part inside its datasheet band") {
+// Verifies: REQ-MCP9700-025
+TEST_CASE("Each named part reads over its whole range with its default configuration, at both ends "
+          "of its accuracy band") {
   for (std::size_t i = 0; i < 5; ++i) {
-    for (const bool upper : {false, true}) {
+    const auto& row = mcp9700_test::chip::kRows[i];
+    for (const bool high : {false, true}) {
+      if (high && !row.has_high) {
+        continue;
+      }
+      // ConfigFor() and nothing else, on the 12 bit, 3.3 V ADC that Config{} declares.
+      mcp9700::Config c = mcp9700_test::NamedConfig(i);
+      c.range = high ? mcp9700::TemperatureClass::High : mcp9700::TemperatureClass::Extended;
       MinimalPort port;
-      port.state.UseRow(mcp9700_test::chip::kRows[i]);
-      Sensor sensor(port, mcp9700_test::NamedConfig(i));
+      port.state.UseRow(row);
+      Sensor sensor(port, c);
+      REQUIRE(sensor.EnsureInitialized().ok());
       const auto spec = sensor.GetSpec();
       REQUIRE(spec.ok());
-      for (int32_t mc = spec.value.min_mc; mc <= spec.value.max_ext_mc; mc += 5000) {
-        const auto lim =
-            mcp9700::AccuracyLimitsFor(spec.value, mcp9700::TemperatureClass::Extended, mc);
+      const auto first = static_cast<int32_t>(row.min_c * 1000.0);
+      const auto last = static_cast<int32_t>((high ? row.max_high_c : row.max_c) * 1000.0);
+      for (int32_t mc = first; mc <= last; mc += 5000) {
+        const auto lim = mcp9700::AccuracyLimitsFor(spec.value, c.range, mc);
         REQUIRE(lim.ok());
         port.state.temperature_mc = mc;
-        port.state.accuracy_offset_mc = upper ? lim.value.max_mc : lim.value.min_mc;
-        Sensor fresh(port, mcp9700_test::NamedConfig(i));
-        port.state.temperature_mc = 25'000;
-        port.state.accuracy_offset_mc = 0;
-        REQUIRE(fresh.EnsureInitialized().ok());
-        port.state.temperature_mc = mc;
-        port.state.accuracy_offset_mc = upper ? lim.value.max_mc : lim.value.min_mc;
-        const auto m = fresh.ReadMeasurement();
-        REQUIRE(m.ok());
-        const int32_t err = m.value.temperature_mc - mc;
-        CHECK(err >= lim.value.min_mc - 200);
-        CHECK(err <= lim.value.max_mc + 200);
+        for (const int32_t offset : {lim.value.min_mc, 0, lim.value.max_mc}) {
+          port.state.accuracy_offset_mc = offset;
+          const auto m = sensor.ReadMeasurement();
+          REQUIRE(m.ok());
+          CHECK(std::abs(m.value.temperature_mc - mc - offset) <= 200); // the ADC's step
+        }
       }
     }
   }

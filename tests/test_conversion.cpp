@@ -32,7 +32,7 @@ static_assert(MilliCToOutputMv(kVariantTable[3], 25'000) == 888U,
               "MCP9701 at 25 C: 887.5 rounds up");
 } // namespace
 
-// Verifies: REQ-MCP9700-012
+// Verifies: REQ-MCP9700-012, REQ-MCP9700-037
 TEST_CASE("Reference points of both families") {
   struct P {
     int32_t mc;
@@ -92,6 +92,7 @@ TEST_CASE("OutputMvToMilliC matches the oracle for every mV 0 to 4000, every "
   }
 }
 
+// Verifies: REQ-MCP9700-037
 TEST_CASE("MilliCToOutputMv round-trips within one millivolt") {
   for (std::size_t i = 0; i < 5; ++i) {
     for (int32_t mc = -60'000; mc <= 160'000; mc += 997) {
@@ -108,15 +109,19 @@ TEST_CASE("MilliCToOutputMv round-trips within one millivolt") {
   }
 }
 
-// Verifies: REQ-MCP9700-012
+// Verifies: REQ-MCP9700-037
 TEST_CASE("Extremes do not overflow: huge inputs are clamped") {
-  CHECK_EQ(OutputMvToMilliC(Row(0), 0xFFFF'FFFFU), OutputMvToMilliC(Row(0), 65'535));
+  CHECK_EQ(OutputMvToMilliC(Row(0), 65'534), 6'503'400);
+  CHECK_EQ(OutputMvToMilliC(Row(0), 65'535), 6'503'500);
+  CHECK_EQ(OutputMvToMilliC(Row(0), 65'536), 6'503'500);
+  CHECK_EQ(OutputMvToMilliC(Row(0), 0xFFFF'FFFFU), 6'503'500);
   mcp9700::VariantSpec s{};
   s.v0_mv = 0xFFFF'FFFFU;
   s.tc_uv_per_c = 1000;
   CHECK(MilliCToOutputMv(s, 2'000'000'000) == 0xFFFF'FFFFU);
 }
 
+// Verifies: REQ-MCP9700-037
 TEST_CASE("ToCelsius and the constants") {
   CHECK(mcp9700::ToCelsius(25'500) == 25.5F);
   CHECK(mcp9700::ToCelsius(-40'000) == -40.0F);

@@ -11,6 +11,7 @@
  * getter that returns a literal instead of reading the header fails there).
  */
 // Verifies: REQ-MCP9700-036 [ctest: mcp9700_version]
+// Verifies: REQ-MCP9700-036 [ctest: mcp9700_version_probe]
 #include <cstdio>
 #include <cstring>
 

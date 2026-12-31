@@ -40,17 +40,21 @@ Each promise is a requirement with the tests that verify it: [Verification](veri
   ([REQ-MCP9700-006](verification.md#req-mcp9700-006))
 - A start that finds no plausible, stable, unclipped output on the channel returns `NoDevice`.
   ([REQ-MCP9700-007](verification.md#req-mcp9700-007))
-- With `GpioSet()`, only `EnsureInitialized()` drives the supply pin `ACTIVE`; `Deinitialize()` and `Sleep()` drive
-  it `INACTIVE`. ([REQ-MCP9700-008](verification.md#req-mcp9700-008))
+- With `GpioSet()`, only `EnsureInitialized()` drives the supply pin `ACTIVE`. On a started driver, `Deinitialize()`
+  and `Sleep()` drive it `INACTIVE`. ([REQ-MCP9700-008](verification.md#req-mcp9700-008))
 - `Sleep()` on a port without `GpioSet()` returns `Unsupported`, and the driver keeps running.
   ([REQ-MCP9700-009](verification.md#req-mcp9700-009))
 - A failed switch-off returns `Bus` and leaves the driver uninitialised. `EnsureInitialized()` followed by `Sleep()`
   or `Deinitialize()` retries it. ([REQ-MCP9700-010](verification.md#req-mcp9700-010))
+- A start with a `Custom` part logs one warning that the coefficients are the caller's responsibility; a named part
+  logs none. ([REQ-MCP9700-040](verification.md#req-mcp9700-040))
+- A start that returns `NoDevice` logs one error line that names the failed check: too low, too high, at the full
+  scale, or unstable. ([REQ-MCP9700-043](verification.md#req-mcp9700-043))
 
 **Reading**
 
-- A reading sends exactly `discard_conversions + samples` conversions, waits `sample_interval_us` between them and
-  after none, leaves the discarded ones out of the result, and never retries.
+- A reading in which no conversion fails makes exactly `discard_conversions + samples` conversions, with a wait of
+  `sample_interval_us` between two of them. The discarded ones decide nothing. No failed conversion is retried.
   ([REQ-MCP9700-011](verification.md#req-mcp9700-011))
 - The temperature is `(VOUT - V0) / TC` of the mean conversion, computed in integers and rounded once, half away
   from zero, to a milli-degree. ([REQ-MCP9700-012](verification.md#req-mcp9700-012))
@@ -64,7 +68,8 @@ Each promise is a requirement with the tests that verify it: [Verification](veri
   ([REQ-MCP9700-016](verification.md#req-mcp9700-016))
 - When more than one error applies, the order is `Bus`, `Saturated`, `Unstable`, then `OutputLow` or `OutputHigh`.
   ([REQ-MCP9700-017](verification.md#req-mcp9700-017))
-- Every port failure is returned as `Bus`. A reading stops at the first failed conversion.
+- A failed ADC bring-up, conversion or supply write is returned as `Bus`, and a reading stops at the first failed
+  conversion. One exception: when the switch-off after a failed start fails too, the start's own error is returned.
   ([REQ-MCP9700-018](verification.md#req-mcp9700-018))
 - A failed call returns the value zero, never a partial or an earlier reading.
   ([REQ-MCP9700-019](verification.md#req-mcp9700-019))
@@ -80,6 +85,8 @@ Each promise is a requirement with the tests that verify it: [Verification](veri
   after a stop. ([REQ-MCP9700-024](verification.md#req-mcp9700-024))
 - Each named part reads over its whole specified temperature range with its default configuration.
   ([REQ-MCP9700-025](verification.md#req-mcp9700-025))
+- `ReadMeasurement()` returns the temperature, the mean voltage and the spread (largest minus smallest, at VOUT) of
+  the same conversions. ([REQ-MCP9700-041](verification.md#req-mcp9700-041))
 
 **Configuration**
 
@@ -95,6 +102,13 @@ Each promise is a requirement with the tests that verify it: [Verification](veri
   ([REQ-MCP9700-030](verification.md#req-mcp9700-030))
 - `KconfigDefaults()` returns the values set in menuconfig, and `Config{}` without Kconfig.
   ([REQ-MCP9700-031](verification.md#req-mcp9700-031))
+- The pure conversions apply no range check. `OutputMvToMilliC()` solves Equation 4-1 for the temperature and takes
+  a voltage above 65535 mV as 65535 mV. `MilliCToOutputMv()` is its inverse to the nearest millivolt, 0 where the
+  output would be negative. `ToCelsius()` divides by 1000. ([REQ-MCP9700-037](verification.md#req-mcp9700-037))
+- `Config{}` holds the defaults of the Configuration page, and each preset is `Config{}` with only its documented
+  fields changed. All of them pass `Validate()`. ([REQ-MCP9700-039](verification.md#req-mcp9700-039))
+- `GetSpec()` returns the table row of a named part, the declaration of a `Custom` one, and `InvalidArgument` for an
+  invalid configuration. ([REQ-MCP9700-042](verification.md#req-mcp9700-042))
 
 **Port and build**
 
@@ -107,6 +121,8 @@ Each promise is a requirement with the tests that verify it: [Verification](veri
 - Each chip-specific error is returned by some call, and `Timeout`, `DeviceIdMismatch`, `Crc`, `Busy` and
   `DeviceFault` never are. ([REQ-MCP9700-035](verification.md#req-mcp9700-035))
 - The version getters return the version of the build system. ([REQ-MCP9700-036](verification.md#req-mcp9700-036))
+- `ToString()` returns each error's own name, and "Unknown" for a value that is no error.
+  ([REQ-MCP9700-038](verification.md#req-mcp9700-038))
 
 <!-- /requirements -->
 
