@@ -72,20 +72,7 @@ public:
       adc_ = nullptr;
       return false;
     }
-    adc_cali_curve_fitting_config_t cali{};
-    cali.unit_id = pins_.unit;
-    cali.atten = kAtten;
-    cali.bitwidth = kBits;
-    // No fallback: a count scaled by a guess is not a calibrated millivolt value, so start-up fails
-    // instead.
-    if (adc_cali_create_scheme_curve_fitting(&cali, &cali_) != ESP_OK) {
-      if (adc_oneshot_del_unit(adc_) != ESP_OK) {
-        // The unit stays allocated; the port is unusable either way.
-      }
-      adc_ = nullptr;
-      return false;
-    }
-    return true;
+    return true; // the calibration belongs to a channel: SelectChannel() makes it
   }
 
   bool Read(uint8_t channel, uint32_t& voltage_mv) noexcept {
@@ -93,14 +80,8 @@ public:
       return false;
     }
     const auto ch = static_cast<adc_channel_t>(channel);
-    if (configured_ != static_cast<int>(channel)) {
-      adc_oneshot_chan_cfg_t cfg{};
-      cfg.atten = kAtten;
-      cfg.bitwidth = kBits;
-      if (adc_oneshot_config_channel(adc_, ch, &cfg) != ESP_OK) {
-        return false;
-      }
-      configured_ = static_cast<int>(channel);
+    if (configured_ != static_cast<int>(channel) && !SelectChannel(ch)) {
+      return false;
     }
     int raw = 0;
     int mv = 0;
@@ -121,6 +102,34 @@ public:
   }
 
 private:
+  /// Configure the channel and make its calibration (the ESP32-C6 corrects each channel on its
+  /// own). No fallback: a count scaled by a guess is not a calibrated millivolt value, so the
+  /// reading fails instead, and with it the start.
+  bool SelectChannel(adc_channel_t channel) noexcept {
+    configured_ = -1;
+    adc_oneshot_chan_cfg_t cfg{};
+    cfg.atten = kAtten;
+    cfg.bitwidth = kBits;
+    if (adc_oneshot_config_channel(adc_, channel, &cfg) != ESP_OK) {
+      return false;
+    }
+    if (cali_ != nullptr && adc_cali_delete_scheme_curve_fitting(cali_) != ESP_OK) {
+      return false;
+    }
+    cali_ = nullptr;
+    adc_cali_curve_fitting_config_t cali{};
+    cali.unit_id = pins_.unit;
+    cali.chan = channel;
+    cali.atten = kAtten;
+    cali.bitwidth = kBits;
+    if (adc_cali_create_scheme_curve_fitting(&cali, &cali_) != ESP_OK) {
+      cali_ = nullptr;
+      return false;
+    }
+    configured_ = static_cast<int>(channel);
+    return true;
+  }
+
   Esp32Mcp9700Pins pins_;
   adc_oneshot_unit_handle_t adc_ = nullptr;
   adc_cali_handle_t cali_ = nullptr;
