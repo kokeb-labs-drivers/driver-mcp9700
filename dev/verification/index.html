@@ -2109,7 +2109,7 @@ only. The results are in the <code>traceability</code> artifact of each CI run, 
 </tr>
 <tr>
 <td>Approved by a person</td>
-<td>33 of 43</td>
+<td>43 of 43</td>
 </tr>
 <tr>
 <td>Safety requirements</td>
@@ -2462,7 +2462,7 @@ next <code>EnsureInitialized()</code> starts again from the beginning.</p>
 <p>With <code>GpioSet()</code>, only <code>EnsureInitialized()</code> drives the supply pin <code>ACTIVE</code>. On a started driver, <code>Deinitialize()</code>
 and <code>Sleep()</code> drive it <code>INACTIVE</code>.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 2</li>
+<li><strong>Status:</strong> approved, version 2</li>
 <li><strong>Source:</strong> DS20001942 L, 4.2, p. 11 (shutdown from an I/O pin)</li>
 <li><strong>Safety requirement.</strong> If it fails: The sensor is powered, or left powered, without the application asking.</li>
 <li><strong>Code:</strong> <code>src/mcp9700.ipp</code></li>
@@ -2501,7 +2501,7 @@ or <code>Deinitialize()</code> retries it.</p>
 <p>A start with a <code>Custom</code> part logs one warning that the coefficients are the caller's responsibility; a named part
 logs none.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Status:</strong> approved, version 1</li>
 <li><strong>Source:</strong> Design decision</li>
 </ul>
 <p>Tests:</p>
@@ -2512,7 +2512,7 @@ logs none.</p>
 <p>A start that returns <code>NoDevice</code> logs one error line that names the failed check: too low, too high, at the full
 scale, or unstable.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Status:</strong> approved, version 1</li>
 <li><strong>Source:</strong> Design decision</li>
 </ul>
 <p>Tests:</p>
@@ -2524,7 +2524,7 @@ scale, or unstable.</p>
 <p>A reading in which no conversion fails makes exactly <code>discard_conversions + samples</code> conversions, with a wait of
 <code>sample_interval_us</code> between two of them. The discarded ones decide nothing. No failed conversion is retried.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 2</li>
+<li><strong>Status:</strong> approved, version 2</li>
 <li><strong>Source:</strong> Design decision</li>
 </ul>
 <p>Tests:</p>
@@ -2646,7 +2646,7 @@ plus the margin it is <code>OutputHigh</code>.</p>
 <p>A failed ADC bring-up, conversion or supply write is returned as <code>Bus</code>, and a reading stops at the first failed
 conversion. One exception: when the switch-off after a failed start fails too, the start's own error is returned.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 2</li>
+<li><strong>Status:</strong> approved, version 2</li>
 <li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
 <li><strong>Safety requirement.</strong> If it fails: A failed conversion is averaged into a temperature.</li>
 <li><strong>Code:</strong> <code>src/mcp9700.ipp</code></li>
@@ -2753,7 +2753,7 @@ after a stop.</p>
 <p><code>ReadMeasurement()</code> returns the temperature, the mean voltage and the spread (largest minus smallest, at VOUT) of
 the same conversions.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Status:</strong> approved, version 1</li>
 <li><strong>Source:</strong> Design decision</li>
 </ul>
 <p>Tests:</p>
@@ -2852,7 +2852,7 @@ datasheet gives none.</p>
 voltage above 65535 mV as 65535 mV. <code>MilliCToOutputMv()</code> is its inverse to the nearest millivolt, 0 where the output
 would be negative. <code>ToCelsius()</code> divides by 1000.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Status:</strong> approved, version 1</li>
 <li><strong>Source:</strong> DS20001942 L, Equation 4-1, p. 10; design decision (limits)</li>
 </ul>
 <p>Tests:</p>
@@ -2866,7 +2866,7 @@ would be negative. <code>ToCelsius()</code> divides by 1000.</p>
 <p><code>Config{}</code> holds the defaults of the Configuration page, and each preset is <code>Config{}</code> with only its documented
 fields changed. All of them pass <code>Validate()</code>.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Status:</strong> approved, version 1</li>
 <li><strong>Source:</strong> Design decision (Configuration page)</li>
 </ul>
 <p>Tests:</p>
@@ -2877,7 +2877,7 @@ fields changed. All of them pass <code>Validate()</code>.</p>
 <p><code>GetSpec()</code> returns the table row of a named part, the declaration of a <code>Custom</code> one, and <code>InvalidArgument</code> for an
 invalid configuration.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Status:</strong> approved, version 1</li>
 <li><strong>Source:</strong> Design decision</li>
 </ul>
 <p>Tests:</p>
@@ -2951,7 +2951,7 @@ invalid configuration.</p>
 <h3 id="req-mcp9700-038">REQ-MCP9700-038<a class="headerlink" href="#req-mcp9700-038" title="Permanent link">&para;</a></h3>
 <p><code>ToString()</code> returns each error's own name, and "Unknown" for a value that is no error.</p>
 <ul>
-<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Status:</strong> approved, version 1</li>
 <li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
 </ul>
 <p>Tests:</p>

@@ -1367,7 +1367,7 @@ decide what the test can show:</p>
 enough to catch a wrong part, equation or scale, and <strong>not</strong> enough to prove the sensor's accuracy. The test prints the
 measured numbers, so a tighter judgement is possible from the log.</p>
 <h2 id="firmware">Firmware<a class="headerlink" href="#firmware" title="Permanent link">&para;</a></h2>
-<p><code>mcp9700_bench_test</code> in <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/337247552fb5b43d79c0a49525715ea7f8f6b05d/examples/esp32/README.md"><code>examples/esp32</code></a>, built with ESP-IDF v5.5. Commit first: the
+<p><code>mcp9700_bench_test</code> in <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/11dc652ed343c80b69d4fee4e2e7ea926584c815/examples/esp32/README.md"><code>examples/esp32</code></a>, built with ESP-IDF v5.5. Commit first: the
 first log line carries the driver version and the commit, and a commit that ends in <code>-dirty</code> is no evidence.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>examples/esp32
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>.<span class="w"> </span><span class="nv">$IDF_PATH</span>/export.sh
@@ -1376,7 +1376,7 @@ first log line carries the driver version and the commit, and a commit that ends
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>idf.py<span class="w"> </span>build<span class="w"> </span>flash
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>idf.py<span class="w"> </span>monitor<span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>bench.log<span class="w">                          </span><span class="c1"># keep the whole file</span>
 </span></code></pre></div>
-<p>The steps are in <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/337247552fb5b43d79c0a49525715ea7f8f6b05d/examples/esp32/main/bench_test.hpp"><code>bench_test.hpp</code></a> and know nothing of ESP-IDF. The host test
+<p>The steps are in <a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/11dc652ed343c80b69d4fee4e2e7ea926584c815/examples/esp32/main/bench_test.hpp"><code>bench_test.hpp</code></a> and know nothing of ESP-IDF. The host test
 <code>mcp9700_bench_test_check</code> runs the same steps against the sensor model: a good sensor passes all of them, and a slow
 sensor, the wrong part, a sensor outside its accuracy, a supply that does not switch off and a fault wire without
 contact each fail the right ones.</p>
