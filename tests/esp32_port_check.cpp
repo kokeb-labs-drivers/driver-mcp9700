@@ -54,3 +54,15 @@ TEST_CASE("The switched ESP32 port without a pin fails with Bus; with a pin it s
   REQUIRE(sensor.Sleep().ok());
   CHECK_EQ(g_stub_gpio_level, 0U); // cut
 }
+
+TEST_CASE("The ESP32 port converts each channel with that channel's calibration") {
+  Esp32Mcp9700Core core{Esp32Mcp9700Pins{}};
+  REQUIRE(core.Init(false));
+  g_stub_wrong_calibrations = 0;
+  for (const uint8_t channel : {uint8_t{3}, uint8_t{3}, uint8_t{0}, uint8_t{2}}) {
+    uint32_t mv = 0;
+    CHECK(core.Read(channel, mv));
+    CHECK_EQ(mv, 750U);
+  }
+  CHECK_EQ(g_stub_wrong_calibrations, 0);
+}
