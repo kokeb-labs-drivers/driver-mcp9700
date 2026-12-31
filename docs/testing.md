@@ -133,8 +133,8 @@ fails when a value is over the limits of this repository's assurance level, `hig
 | Sanitizers | Clang, `-fsanitize=address,undefined -fno-sanitize-recover=all`, every CTest | no report |
 | Fuzzing | libFuzzer with ASan and UBSan, 120 s per target | no broken promise |
 
-Measured for this driver (the gate output prints all three): lines 100 % (328 of 328), branches 99 % (226 of 227),
-conditions 99 % (209 of 210).
+Measured for this driver (the gate output prints all three): lines 100 % (363 of 363), branches 100 % (228 of
+228), conditions 100 % (210 of 210).
 
 The reports are in the run's `host-quality-reports` artifact and its step summary. To run the gates locally:
 

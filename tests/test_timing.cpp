@@ -59,7 +59,8 @@ TEST_CASE("Intervals: discard + samples - 1 waits, none after the last, none "
     uint8_t discard;
     uint32_t interval;
   };
-  const Shape shapes[] = {{1, 0, 100}, {1, 1, 100}, {8, 1, 100}, {64, 4, 50}, {8, 1, 0}, {1, 0, 0}};
+  const Shape shapes[] = {{1, 0, 100}, {1, 1, 100}, {8, 1, 100}, {64, 4, 50},
+                          {8, 1, 1},   {8, 1, 0},   {1, 0, 0}};
   for (const Shape& s : shapes) {
     MinimalPort port;
     mcp9700::Config c{};

@@ -252,6 +252,9 @@ TEST_CASE("Custom: the accuracy declaration") {
   CHECK_EQ(V(c), Error::Ok);
   c.custom.accuracy_min_mc = 1;
   CHECK_EQ(V(c), Error::InvalidArgument);
+  c.custom.accuracy_min_mc = -1;
+  c.custom.accuracy_max_mc = 0;
+  CHECK_EQ(V(c), Error::Ok);
   c = ValidCustom();
   c.custom.accuracy_max_mc = -1;
   CHECK_EQ(V(c), Error::InvalidArgument);
