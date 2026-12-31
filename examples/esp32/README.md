@@ -42,6 +42,13 @@ below the 3.3 V supply, because the calibrated range of a 12 dB channel ends nea
 named part in its specified range is 2.84 V (MCP9701A at +125 C), so the clip check stays meaningful. The 3100 mV
 is the example's estimate: measure the ceiling on your chip and set it before relying on the Saturated check.
 
+## The ground-fault floor
+
+The ESP32-C6 ADC is good to ±40 mV at 12 dB with calibration (ESP32-C6 datasheet v1.6, Table 5-6), which is ±4 °C on
+an MCP9700. The driver's default margin accepts an output down to 20 mV, so a grounded pin could pass as about -46 °C.
+The example sets `range_margin_mc` to 4000, which refuses everything below 60 mV
+([Configuration](../../docs/configuration.md#the-ground-fault-floor)).
+
 ## Expected output
 
 ```text
@@ -57,6 +64,7 @@ log line before it gives the reason): check VDD, the ADC channel and the wiring 
 | File | What it is |
 | --- | --- |
 | [`main/mcp9700_basic_example.cpp`](main/mcp9700_basic_example.cpp) | The example app |
+| [`main/mcp9700_bench_test.cpp`](main/mcp9700_bench_test.cpp), [`main/bench_test.hpp`](main/bench_test.hpp) | The bench test, one result line per requirement: [Bench rig](../../docs/bench-rig.md) |
 | [`main/esp32_mcp9700_port.hpp`](main/esp32_mcp9700_port.hpp) | The ESP-IDF port: ADC, enable pin, delay, log |
 | [`CMakeLists.txt`](CMakeLists.txt) | The ESP-IDF project; `EXTRA_COMPONENT_DIRS` points at the repository root, which is the component |
 | [`app_config.yml`](app_config.yml) | The app matrix for the scripts, CI and the docs |

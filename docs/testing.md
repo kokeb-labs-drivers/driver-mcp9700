@@ -18,7 +18,7 @@ is a model of the sensor and the ADC in floating point with its own copy of the 
 accuracy offset, nonlinearity, line regulation, turn-on time, an unpowered level), the ADC (full scale, resolution,
 offset and gain error, noise, clipping, channel-switch crosstalk, an external divider) and the faults (stuck low,
 floating, spikes, a failing conversion). [`tests/reference_mcp9700.hpp`](../tests/reference_mcp9700.hpp) is a second,
-plain implementation of the driver's rules in 128-bit rational arithmetic; the differential tests and the fuzzer
+plain implementation of the driver's rules in exact 64-bit integer fractions; the differential tests and the fuzzer
 compare the driver with it.
 
 | File | Covers |
@@ -37,6 +37,7 @@ compare the driver with it.
 | [`test_boundaries.cpp`](../tests/test_boundaries.cpp) | The window edges to the millivolt, the saturation threshold, the spread limit, divider rounding, the `Custom` limits |
 | [`test_raw.cpp`](../tests/test_raw.cpp) | Single-shot raw access and the last-conversion getter |
 | [`test_kconfig.cpp`](../tests/test_kconfig.cpp) | `KconfigDefaults()` without Kconfig and with each variant's menuconfig values |
+| [`bench_test_check.cpp`](../tests/bench_test_check.cpp) | The bench test itself: it passes a good sensor and fails a bad sensor or rig |
 | [`test_version.cpp`](../tests/test_version.cpp) | The version getters follow the generated header |
 | [`tests/fuzz/`](../tests/fuzz/fuzz_mcp9700.cpp) | The fuzz target; CTest replays its corpus (`mcp9700_fuzz_mcp9700_corpus`), see below |
 | [`tests/compile_fail/`](../tests/compile_fail/port_without_delay.cpp) | Ports and configurations that must not compile |
@@ -51,8 +52,8 @@ test too (`mcp9700_host_example`) and its output is part of the check.
 **Requirements traced to host tests; not verified on hardware; not certified.**
 
 [`docs/requirements.yml`](requirements.yml) lists what the driver promises, one testable statement per entry with its
-source. The entries are **proposed**: none is approved yet. A test names the requirements it verifies in one comment
-line above it, and the code of a safety requirement names it too:
+source. Each entry is approved or proposed; the page says how many are approved. A test names the requirements it
+verifies in one comment line above it, and the code of a safety requirement names it too:
 
 ```cpp
 // Verifies: REQ-MCP9700-014
@@ -132,8 +133,8 @@ fails when a value is over the limits of this repository's assurance level, `hig
 | Sanitizers | Clang, `-fsanitize=address,undefined -fno-sanitize-recover=all`, every CTest | no report |
 | Fuzzing | libFuzzer with ASan and UBSan, 120 s per target | no broken promise |
 
-Measured for this driver (the gate output prints all three): lines 100 % (328 of 328), branches 99 % (226 of 227),
-conditions 99 % (209 of 210).
+Measured for this driver (the gate output prints all three): lines 100 % (363 of 363), branches 100 % (228 of
+228), conditions 100 % (210 of 210).
 
 The reports are in the run's `host-quality-reports` artifact and its step summary. To run the gates locally:
 
@@ -197,7 +198,7 @@ driver states how far it has been checked as a level, in `driver.yml` (`hardware
 | H1 | A defined bench rig ran the example; the rig document and the logs are kept |
 | H2 | A hardware engineer reviewed the rig and the steps and signed off |
 
-An MCU example ([Examples](examples.md)) is the bench test: run it on the chip and compare what it logs with what the
-chip should report. Record the rig and the result in the pull request's bench-status section; the
-`hardware-validation` skill says what evidence each level needs and how to write the rig document.
-`tools/check_hardware.py` keeps the level, the badge and the evidence in step.
+The bench test is ready and **not yet run**: [Bench rig](bench-rig.md) has the wiring, the steps, the limits and the
+requirements that hardware cannot show. Its own logic is tested on the host against the sensor model
+(`mcp9700_bench_test_check`). The `hardware-validation` skill says what evidence each level needs and how to write the
+rig document. `tools/check_hardware.py` keeps the level, the badge and the evidence in step.

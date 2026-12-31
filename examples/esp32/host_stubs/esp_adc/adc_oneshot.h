@@ -3,6 +3,7 @@
 #ifndef HOST_STUB_ESP_ADC_ADC_ONESHOT_H
 #define HOST_STUB_ESP_ADC_ADC_ONESHOT_H
 
+#include "adc_cali.h"
 #include "driver/gpio.h"
 
 enum adc_unit_t { ADC_UNIT_1 };
@@ -36,8 +37,9 @@ inline esp_err_t adc_oneshot_config_channel(adc_oneshot_unit_handle_t /*handle*/
                                             const adc_oneshot_chan_cfg_t* /*config*/) {
   return ESP_OK;
 }
-inline esp_err_t adc_oneshot_read(adc_oneshot_unit_handle_t /*handle*/, adc_channel_t /*channel*/,
+inline esp_err_t adc_oneshot_read(adc_oneshot_unit_handle_t /*handle*/, adc_channel_t channel,
                                   int* raw) {
+  g_stub_read_channel = channel;
   *raw = kStubRawCount;
   return ESP_OK;
 }

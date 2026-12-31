@@ -17,6 +17,7 @@ nav:
       - Configuration: configuration.md
       - Porting: porting.md
       - Examples: examples.md
+      - Bench rig: bench-rig.md
       - Troubleshooting: troubleshooting.md
       - Limitations: limitations.md
   - Reference:

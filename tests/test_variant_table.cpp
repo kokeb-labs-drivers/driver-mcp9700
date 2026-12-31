@@ -121,6 +121,12 @@ TEST_CASE("The table equals the datasheet rows value by value") {
     CHECK(m.v0_mv == static_cast<double>(e.v0));
     CHECK(m.tc_mv_per_c * 1000.0 == static_cast<double>(e.tc));
     CHECK(m.has_high == e.has_high);
+    CHECK(m.min_c * 1000.0 == static_cast<double>(e.min));
+    CHECK(m.max_c * 1000.0 == static_cast<double>(e.ext));
+    CHECK(m.max_high_c * 1000.0 == static_cast<double>(e.high));
+    CHECK(m.vdd_min_v * 1000.0 == static_cast<double>(e.vmin));
+    CHECK(m.vdd_max_v * 1000.0 == static_cast<double>(e.vmax));
+    CHECK(m.tested_vdd_v * 1000.0 == static_cast<double>(e.tested));
   }
 }
 
@@ -136,6 +142,48 @@ TEST_CASE("ConfigFor passes Validate for every named variant, and GetSpec "
   }
   CHECK_EQ(V(mcp9700::Mcp9701Preset()), Error::Ok);
   CHECK_EQ(V(mcp9700::HighTemperaturePreset()), Error::Ok);
+}
+
+// Verifies: REQ-MCP9700-042
+TEST_CASE("GetSpec returns the row of a named part and the declaration of a Custom one") {
+  mcp9700_test::MinimalPort port;
+  for (std::size_t i = 0; i < 5; ++i) {
+    const mcp9700::MCP9700<mcp9700_test::MinimalPort> sensor(port, mcp9700_test::NamedConfig(i));
+    const auto spec = sensor.GetSpec();
+    REQUIRE(spec.ok());
+    CHECK_EQ(spec.value.v0_mv, kExpect[i].v0);
+    CHECK_EQ(spec.value.tc_uv_per_c, kExpect[i].tc);
+    CHECK_EQ(spec.value.min_mc, kExpect[i].min);
+    CHECK_EQ(spec.value.max_ext_mc, kExpect[i].ext);
+    CHECK_EQ(spec.value.max_high_mc, kExpect[i].high);
+    CHECK_EQ(spec.value.band_count, kExpect[i].bands);
+    CHECK_EQ(spec.value.bands[0].max_mc, kBands[i][0].hi);
+  }
+  const Config c = ValidCustom();
+  const mcp9700::MCP9700<mcp9700_test::MinimalPort> custom(port, c);
+  const auto spec = custom.GetSpec();
+  REQUIRE(spec.ok());
+  CHECK_EQ(spec.value.v0_mv, c.custom.v0_mv);
+  CHECK_EQ(spec.value.tc_uv_per_c, c.custom.tc_uv_per_c);
+  CHECK_EQ(spec.value.min_mc, c.custom.min_mc);
+  CHECK_EQ(spec.value.max_ext_mc, c.custom.max_mc);
+  CHECK_EQ(spec.value.max_high_mc, c.custom.max_mc);
+  CHECK(!spec.value.has_high);
+  CHECK_EQ(spec.value.vdd_min_mv, 0U); // unknown: nothing is claimed about the supply
+  CHECK_EQ(spec.value.vdd_max_mv, 0U);
+  CHECK_EQ(spec.value.tested_vdd_mv, 0U);
+  CHECK_EQ(spec.value.packages, 0);
+  CHECK_EQ(spec.value.high_packages, 0);
+  CHECK_EQ(spec.value.band_count, 1);
+  CHECK_EQ(spec.value.bands[0].from_mc, c.custom.min_mc);
+  CHECK_EQ(spec.value.bands[0].to_mc, c.custom.max_mc);
+  CHECK_EQ(spec.value.bands[0].min_mc, c.custom.accuracy_min_mc);
+  CHECK_EQ(spec.value.bands[0].max_mc, c.custom.accuracy_max_mc);
+  CHECK(!spec.value.bands[0].high_only);
+  Config bad = c;
+  bad.samples = 0;
+  const mcp9700::MCP9700<mcp9700_test::MinimalPort> invalid(port, bad);
+  CHECK_EQ(invalid.GetSpec().error, Error::InvalidArgument);
 }
 
 // Verifies: REQ-MCP9700-027
@@ -204,6 +252,9 @@ TEST_CASE("Custom: the accuracy declaration") {
   CHECK_EQ(V(c), Error::Ok);
   c.custom.accuracy_min_mc = 1;
   CHECK_EQ(V(c), Error::InvalidArgument);
+  c.custom.accuracy_min_mc = -1;
+  c.custom.accuracy_max_mc = 0;
+  CHECK_EQ(V(c), Error::Ok);
   c = ValidCustom();
   c.custom.accuracy_max_mc = -1;
   CHECK_EQ(V(c), Error::InvalidArgument);

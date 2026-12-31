@@ -122,21 +122,45 @@ TEST_CASE("An invalid configuration fails at EnsureInitialized with zero port "
   CHECK_EQ(sensor.ResolutionMilliC(), 0U);
 }
 
-// Verifies: REQ-MCP9700-026
-TEST_CASE("The presets are valid, and Config{} is the datasheet typical MCP9700") {
-  CHECK_EQ(mcp9700::Validate(mcp9700::FastPreset()), Error::Ok);
-  CHECK_EQ(mcp9700::Validate(mcp9700::LowNoisePreset()), Error::Ok);
-  CHECK_EQ(mcp9700::FastPreset().samples, 1);
-  CHECK_EQ(mcp9700::LowNoisePreset().samples, 32);
-  CHECK(mcp9700::HighTemperaturePreset().range == mcp9700::TemperatureClass::High);
-  CHECK(mcp9700::Mcp9701Preset().variant == mcp9700::Variant::Mcp9701);
-  const Config c{};
-  CHECK(c.variant == mcp9700::Variant::Mcp9700);
-  CHECK_EQ(c.adc_full_scale_mv, 3300U);
-  CHECK_EQ(c.adc_resolution_bits, 12);
-  CHECK_EQ(c.divider_num, 1);
-  CHECK_EQ(c.range_margin_mc, 8000);
-  CHECK_EQ(c.power_on_settle_us, 2400U);
+// Verifies: REQ-MCP9700-039
+TEST_CASE("Config{} holds the documented defaults, and each preset changes only its own fields") {
+  struct Preset {
+    Config (*make)(); // called through a pointer, so at run time: the coverage report sees it
+    mcp9700::Variant variant;
+    mcp9700::TemperatureClass range;
+    uint16_t samples;
+    uint32_t interval_us;
+  };
+  const auto ext = mcp9700::TemperatureClass::Extended;
+  const auto high = mcp9700::TemperatureClass::High;
+  const auto base = mcp9700::Variant::Mcp9700;
+  const Preset presets[] = {
+      {[] { return Config{}; }, base, ext, 8, 100},
+      {[] { return mcp9700::FastPreset(); }, base, ext, 1, 0},
+      {[] { return mcp9700::LowNoisePreset(); }, base, ext, 32, 200},
+      {[] { return mcp9700::Mcp9701Preset(); }, mcp9700::Variant::Mcp9701, ext, 8, 100},
+      {[] { return mcp9700::HighTemperaturePreset(); }, base, high, 8, 100},
+      {[] { return mcp9700::ConfigFor(mcp9700::Variant::Mcp9701A); }, mcp9700::Variant::Mcp9701A,
+       ext, 8, 100}};
+  for (const Preset& p : presets) {
+    const Config c = p.make();
+    CHECK_EQ(mcp9700::Validate(c), Error::Ok);
+    CHECK(c.variant == p.variant);
+    CHECK(c.range == p.range);
+    CHECK_EQ(c.samples, p.samples);
+    CHECK_EQ(c.sample_interval_us, p.interval_us);
+    CHECK_EQ(c.channel, 0);
+    CHECK(mcp9700::detail::CustomIsZero(c.custom));
+    CHECK_EQ(c.adc_full_scale_mv, 3300U);
+    CHECK_EQ(c.adc_resolution_bits, 12);
+    CHECK_EQ(c.divider_num, 1);
+    CHECK_EQ(c.divider_den, 1);
+    CHECK_EQ(c.offset_cal_mc, 0);
+    CHECK_EQ(c.range_margin_mc, 8000);
+    CHECK_EQ(c.discard_conversions, 1);
+    CHECK_EQ(c.max_spread_mv, 30U);
+    CHECK_EQ(c.power_on_settle_us, 2400U);
+  }
 }
 
 // Verifies: REQ-MCP9700-026, REQ-MCP9700-027

@@ -27,7 +27,7 @@ idf_component_register(
     SRCS "${APP_SOURCE_FILE}" "mcp9700_cxx20_check.cpp"
     INCLUDE_DIRS "."
     # scaffold:idf-requires
-    REQUIRES driver esp_adc esp_rom freertos log ${mcp9700_component}
+    REQUIRES driver esp_adc esp_app_format esp_driver_gpio esp_rom esp_timer freertos heap log ${mcp9700_component}
     # /scaffold:idf-requires
 )
 

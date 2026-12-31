@@ -68,6 +68,23 @@ void RunScenarios() {
     mcp9700::MCP9700<MinimalPort> s(port);
     Record(s.EnsureInitialized().error); // Bus
   }
+  { // the other ways a port fails: they must not bring a new error
+    FullPort port;
+    mcp9700::MCP9700<FullPort> s(port);
+    port.gpio_ok = false;
+    Record(s.EnsureInitialized().error);
+    port.gpio_ok = true;
+    port.state.fail_transfer = 0;
+    Record(s.EnsureInitialized().error);
+    port.state.fail_transfer = -1;
+    Record(s.EnsureInitialized().error);
+    port.state.fail_transfer = port.state.transfers;
+    Record(s.ReadMeasurement().error);
+    port.state.fail_transfer = port.state.transfers;
+    Record(s.ReadRawPortMv().error);
+    port.gpio_ok = false;
+    Record(s.Sleep().error);
+  }
   {
     MinimalPort port;
     port.state.wired_channel = 5;
@@ -94,18 +111,37 @@ TEST_CASE("Every chip-specific Error is returned, and the five base values "
   }
 }
 
-TEST_CASE("ToString names every value, and an out-of-enum value is Unknown") {
-  const Error all[] = {Error::Ok,          Error::NotInitialized, Error::InvalidArgument,
-                       Error::Bus,         Error::Timeout,        Error::DeviceIdMismatch,
-                       Error::Crc,         Error::Busy,           Error::DeviceFault,
-                       Error::Unsupported, Error::OutputLow,      Error::OutputHigh,
-                       Error::Saturated,   Error::Unstable,       Error::NoDevice};
-  for (const Error e : all) {
-    CHECK(std::strcmp(mcp9700::ToString(e), "Unknown") != 0);
+// Verifies: REQ-MCP9700-038
+TEST_CASE("ToString gives each error its own name, and Unknown to a value that is none") {
+  struct Named {
+    Error error;
+    const char* name;
+  };
+  const Named all[] = {{Error::Ok, "Ok"},
+                       {Error::NotInitialized, "NotInitialized"},
+                       {Error::InvalidArgument, "InvalidArgument"},
+                       {Error::Bus, "Bus"},
+                       {Error::Timeout, "Timeout"},
+                       {Error::DeviceIdMismatch, "DeviceIdMismatch"},
+                       {Error::Crc, "Crc"},
+                       {Error::Busy, "Busy"},
+                       {Error::DeviceFault, "DeviceFault"},
+                       {Error::Unsupported, "Unsupported"},
+                       {Error::OutputLow, "OutputLow"},
+                       {Error::OutputHigh, "OutputHigh"},
+                       {Error::Saturated, "Saturated"},
+                       {Error::Unstable, "Unstable"},
+                       {Error::NoDevice, "NoDevice"}};
+  int named = 0;
+  for (int v = 0; v < 256; ++v) {
+    const char* expected = "Unknown";
+    for (const Named& n : all) {
+      expected = (static_cast<int>(n.error) == v) ? n.name : expected;
+    }
+    named += (std::strcmp(expected, "Unknown") != 0) ? 1 : 0;
+    CHECK(std::strcmp(mcp9700::ToString(static_cast<Error>(v)), expected) == 0);
   }
-  CHECK(std::strcmp(mcp9700::ToString(static_cast<Error>(10)), "Unknown") == 0);
-  CHECK(std::strcmp(mcp9700::ToString(static_cast<Error>(200)), "Unknown") == 0);
-  CHECK(std::strcmp(mcp9700::ToString(Error::OutputHigh), "OutputHigh") == 0);
+  CHECK_EQ(named, 15);
 }
 
 TEST_CASE("Result helpers") {

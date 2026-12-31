@@ -7,6 +7,7 @@
 
 using esp_err_t = int;
 constexpr esp_err_t ESP_OK = 0;
+constexpr esp_err_t ESP_FAIL = -1;
 using gpio_num_t = int;
 enum gpio_mode_t { GPIO_MODE_OUTPUT = 1 };
 

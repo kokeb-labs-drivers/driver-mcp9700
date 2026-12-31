@@ -96,6 +96,12 @@ target_include_directories(mcp9700_esp32_port_check PRIVATE ${PROJECT_SOURCE_DIR
   ${PROJECT_SOURCE_DIR}/examples/esp32/main)
 add_test(NAME mcp9700_esp32_port_check COMMAND mcp9700_esp32_port_check)
 
+# --- The bench test of the ESP32 example on the host: it passes a good sensor model and fails a bad one ---
+add_executable(mcp9700_bench_test_check test_main.cpp bench_test_check.cpp)
+mcp9700_test_target(mcp9700_bench_test_check)
+target_include_directories(mcp9700_bench_test_check PRIVATE ${PROJECT_SOURCE_DIR}/examples/esp32/main)
+add_test(NAME mcp9700_bench_test_check COMMAND mcp9700_bench_test_check)
+
 # --- Fuzz targets: the corpus replays here; libFuzzer builds with MCP9700_BUILD_FUZZERS ---
 add_subdirectory(fuzz)
 

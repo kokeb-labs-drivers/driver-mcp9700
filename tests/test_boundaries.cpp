@@ -108,9 +108,99 @@ TEST_CASE("Saturation: full scale minus one LSB is the boundary, at every "
   CHECK_EQ(Read(c, 3287), Error::Saturated);
   CHECK_EQ(Read(c, 0xFFFF'FFFFU), Error::Saturated);
   CHECK_EQ(mcp9700::detail::AdcLsbMv(c), 13U);
+  // A full scale that is a whole number of steps: the step is exact, not one more.
+  c.adc_resolution_bits = 12;
+  c.adc_full_scale_mv = 4096;
+  CHECK_EQ(Read(c, 4094), Error::OutputHigh);
+  CHECK_EQ(Read(c, 4095), Error::Saturated);
 }
 
-// Verifies: REQ-MCP9700-016
+// Verifies: REQ-MCP9700-015
+TEST_CASE("One clipped conversion among good ones is Saturated, at every position") {
+  ScriptPort port;
+  Config c{};
+  c.samples = 4;
+  c.discard_conversions = 0;
+  c.divider_den = 4; // 3299 mV at the pin is 825 mV at VOUT: only the clip check can object
+  c.max_spread_mv = 1000;
+  Sensor sensor(port, c);
+  port.Set(3000);
+  REQUIRE(sensor.EnsureInitialized().ok());
+  for (std::size_t clipped = 0; clipped < 4; ++clipped) {
+    for (std::size_t i = 0; i < 4; ++i) {
+      port.values[i] = (i == clipped) ? 3299 : 3000;
+    }
+    port.count = 4;
+    port.next = 0;
+    CHECK_EQ(sensor.ReadMeasurement().error, Error::Saturated);
+  }
+}
+
+// Verifies: REQ-MCP9700-016, REQ-MCP9700-041
+TEST_CASE("The spread is compared at VOUT, after the divider") {
+  ScriptPort port;
+  Config c{};
+  c.samples = 2;
+  c.discard_conversions = 0;
+  c.divider_num = 2;
+  Sensor sensor(port, c);
+  port.Set(375);
+  REQUIRE(sensor.EnsureInitialized().ok());
+  port.values[0] = 375;
+  port.values[1] = 390; // 15 mV at the pin, 30 mV at VOUT
+  port.count = 2;
+  port.next = 0;
+  const auto ok = sensor.ReadMeasurement();
+  REQUIRE(ok.ok());
+  CHECK_EQ(ok.value.spread_mv, 30U);
+  port.values[1] = 391; // 32 mV at VOUT
+  port.next = 0;
+  CHECK_EQ(sensor.ReadMeasurement().error, Error::Unstable);
+}
+
+// Verifies: REQ-MCP9700-011@2
+TEST_CASE("A discarded conversion decides nothing, whatever it reads") {
+  for (const uint32_t dummy : {0U, 3300U}) {
+    ScriptPort port;
+    Config c{};
+    c.samples = 2;
+    c.discard_conversions = 1;
+    Sensor sensor(port, c);
+    REQUIRE(sensor.EnsureInitialized().ok());
+    port.values[0] = dummy;
+    port.values[1] = 740;
+    port.values[2] = 760;
+    port.count = 3;
+    port.next = 0;
+    const auto m = sensor.ReadMeasurement();
+    REQUIRE(m.ok());
+    CHECK_EQ(m.value.temperature_mc, 25'000);
+  }
+}
+
+// Verifies: REQ-MCP9700-021
+TEST_CASE("ReadOutputMv is the mean of the conversions, not one of them") {
+  ScriptPort port;
+  Config c{};
+  c.samples = 4;
+  c.discard_conversions = 0;
+  c.divider_num = 3;
+  c.divider_den = 2;
+  Sensor sensor(port, c);
+  port.Set(500);
+  REQUIRE(sensor.EnsureInitialized().ok());
+  const uint32_t pin[4] = {500, 502, 504, 511}; // mean 504.25, at VOUT 756.375
+  for (std::size_t i = 0; i < 4; ++i) {
+    port.values[i] = pin[i];
+  }
+  port.count = 4;
+  port.next = 0;
+  const auto mean = sensor.ReadOutputMv();
+  REQUIRE(mean.ok());
+  CHECK_EQ(mean.value, 756U);
+}
+
+// Verifies: REQ-MCP9700-016, REQ-MCP9700-041
 TEST_CASE("The spread limit: exactly max_spread_mv passes, one more is Unstable") {
   ScriptPort port;
   Config c{};
@@ -195,7 +285,10 @@ TEST_CASE("ResolutionMilliC: one ADC step at the slope, rounded up") {
   c.adc_resolution_bits = 16;
   Sensor d(port, c);
   CHECK_EQ(d.ResolutionMilliC(), 3U);
-  CHECK_EQ(a.GetSpec().value.v0_mv, 500U);
+  c = Config{};
+  c.adc_full_scale_mv = 4096; // exactly 1 mV per step: exactly 100 milli-degrees
+  Sensor e(port, c);
+  CHECK_EQ(e.ResolutionMilliC(), 100U);
 }
 
 // Verifies: REQ-MCP9700-014

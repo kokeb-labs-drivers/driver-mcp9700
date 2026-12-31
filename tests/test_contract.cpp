@@ -113,7 +113,7 @@ const char* StartupLog(Fault fault, int32_t temperature_mc) {
 
 } // namespace
 
-// Verifies: REQ-MCP9700-003, REQ-MCP9700-004, REQ-MCP9700-008, REQ-MCP9700-011
+// Verifies: REQ-MCP9700-003, REQ-MCP9700-004, REQ-MCP9700-008@2, REQ-MCP9700-011@2
 TEST_CASE("The port calls of a start are in order, a second start makes none, a stop only "
           "switches off") {
   EventPort port;
@@ -133,7 +133,7 @@ TEST_CASE("The port calls of a start are in order, a second start makes none, a 
   CHECK(port.Take() == "p");
 }
 
-// Verifies: REQ-MCP9700-002, REQ-MCP9700-006, REQ-MCP9700-018
+// Verifies: REQ-MCP9700-002, REQ-MCP9700-006, REQ-MCP9700-018@2
 TEST_CASE("A start that fails stops at the failed step, then switches the sensor off") {
   mcp9700::Config bad = ShortConfig();
   bad.samples = 0;
@@ -177,7 +177,7 @@ TEST_CASE("Before a start and after each kind of stop, every call is NotInitiali
   }
 }
 
-// Verifies: REQ-MCP9700-018, REQ-MCP9700-019
+// Verifies: REQ-MCP9700-018@2, REQ-MCP9700-019
 TEST_CASE("Every reading error comes with a zero value, from every call") {
   ScriptPort port;
   mcp9700::Config c = ShortConfig();
@@ -218,6 +218,28 @@ TEST_CASE("Every reading error comes with a zero value, from every call") {
   const auto raw = sensor.ReadRawPortMv();
   CHECK_EQ(raw.error, Error::Bus);
   CHECK_EQ(raw.value, 0U);
+  port.fail_at = -1;
+  REQUIRE(sensor.ReadRawPortMv().ok()); // 750 mV: an earlier value the failure must not repeat
+  port.fail_at = port.conversions;
+  const auto stale = sensor.ReadRawPortMv();
+  CHECK_EQ(stale.error, Error::Bus);
+  CHECK_EQ(stale.value, 0U);
+  mcp9700::Config bad{};
+  bad.samples = 0;
+  const mcp9700::MCP9700<ScriptPort> invalid(port, bad);
+  CHECK_EQ(invalid.GetSpec().error, Error::InvalidArgument);
+  CHECK_EQ(invalid.GetSpec().value.tc_uv_per_c, 0U);
+}
+
+// Verifies: REQ-MCP9700-043
+TEST_CASE("The log line of a NoDevice start names the check that failed") {
+  const auto says = [](const char* line, std::string_view words) {
+    return line != nullptr && std::string_view(line).find(words) != std::string_view::npos;
+  };
+  CHECK(says(StartupLog(Fault::StuckLow, 25'000), "too low"));
+  CHECK(says(StartupLog(Fault::None, 200'000), "too high"));
+  CHECK(says(StartupLog(Fault::FloatHigh, 25'000), "full scale"));
+  CHECK(says(StartupLog(Fault::FloatingDrift, 25'000), "unstable"));
 }
 
 // Verifies: REQ-MCP9700-034
