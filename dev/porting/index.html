@@ -82,7 +82,7 @@
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/kb-sans-400.woff2">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
   <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
@@ -1150,7 +1150,7 @@ the driver does everything else.</p>
 <!-- /generated -->
 
 <p>The driver calls hooks on a class you derive from <code>mcp9700::AdcInterface&lt;Self&gt;</code> (in
-<a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/86886c6029d79ba5c0c8c11028f1a898fa06d5f4/inc/mcp9700_adc_interface.hpp"><code>inc/mcp9700_adc_interface.hpp</code></a>). The base declares no hook; the driver template
+<a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/90eff5b62f86cc98777d157e9ef9ee24aea1948c/inc/mcp9700_adc_interface.hpp"><code>inc/mcp9700_adc_interface.hpp</code></a>). The base declares no hook; the driver template
 is constrained by the <code>mcp9700::AdcPort</code> concept, so a missing or misdeclared hook is a compile error.</p>
 <h2 id="what-you-implement">What you implement<a class="headerlink" href="#what-you-implement" title="Permanent link">&para;</a></h2>
 <table>
@@ -1332,11 +1332,11 @@ the driver gains <code>Sleep()</code>, and a failed start-up switches the sensor
 <tbody>
 <tr>
 <td>ESP-IDF: <code>adc_oneshot</code> with curve-fitting calibration, an optional enable GPIO, <code>esp_rom_delay_us</code></td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/86886c6029d79ba5c0c8c11028f1a898fa06d5f4/examples/esp32/main/esp32_mcp9700_port.hpp"><code>esp32_mcp9700_port.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/90eff5b62f86cc98777d157e9ef9ee24aea1948c/examples/esp32/main/esp32_mcp9700_port.hpp"><code>esp32_mcp9700_port.hpp</code></a></td>
 </tr>
 <tr>
 <td>Host: the simulated sensor and ADC</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/86886c6029d79ba5c0c8c11028f1a898fa06d5f4/examples/host/host_mcp9700_port.hpp"><code>host_mcp9700_port.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-mcp9700/blob/90eff5b62f86cc98777d157e9ef9ee24aea1948c/examples/host/host_mcp9700_port.hpp"><code>host_mcp9700_port.hpp</code></a></td>
 </tr>
 </tbody>
 </table>
